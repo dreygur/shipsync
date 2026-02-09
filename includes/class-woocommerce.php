@@ -82,9 +82,9 @@ class ShipSync_WooCommerce {
         <div class="ocm-courier-assignment">
             <?php if (!empty($enabled_courier_services) && is_array($enabled_courier_services)): ?>
             <p>
-                <label for="shipsync_courier_service_select"><strong><?php _e('Courier Service:', 'shipsync'); ?></strong></label>
+                <label for="shipsync_courier_service_select"><strong><?php esc_html_e('Courier Service:', 'shipsync'); ?></strong></label>
                 <select name="shipsync_courier_service_select" id="shipsync_courier_service_select" style="width: 100%;">
-                    <option value=""><?php _e('-- Select Courier Service --', 'shipsync'); ?></option>
+                    <option value=""><?php esc_html_e('-- Select Courier Service --', 'shipsync'); ?></option>
                     <?php
                     // Show currently selected service even if disabled
                     if ($courier_service_id) {
@@ -94,7 +94,7 @@ class ShipSync_WooCommerce {
                         if ($current_service && !$current_service->is_enabled() && !in_array($current_service->get_id(), $enabled_ids)) {
                             ?>
                             <option value="<?php echo esc_attr($current_service->get_id()); ?>" selected disabled style="background: #fff3cd; color: #d63638;">
-                                <?php echo esc_html($current_service->get_name()); ?> <?php _e('(Currently selected - Disabled)', 'shipsync'); ?>
+                                <?php echo esc_html($current_service->get_name()); ?> <?php esc_html_e('(Currently selected - Disabled)', 'shipsync'); ?>
                             </option>
                             <?php
                         }
@@ -107,7 +107,7 @@ class ShipSync_WooCommerce {
                     <?php endforeach; ?>
                 </select>
                 <p class="description" style="margin-top: 5px; font-size: 11px; color: #666;">
-                    <?php _e('Select which courier service to use for this order. This preference can be set by customers at checkout or by admins here.', 'shipsync'); ?>
+                    <?php esc_html_e('Select which courier service to use for this order. This preference can be set by customers at checkout or by admins here.', 'shipsync'); ?>
                 </p>
             </p>
 
@@ -116,22 +116,22 @@ class ShipSync_WooCommerce {
                 if ($selected_courier_service):
                     $is_service_enabled = $selected_courier_service->is_enabled();
             ?>
-            <div class="ocm-courier-service-info" style="background: <?php echo $is_service_enabled ? '#e7f5ff' : '#fff3cd'; ?>; padding: 10px; margin-top: 10px; border-left: 3px solid <?php echo $is_service_enabled ? '#2271b1' : '#d63638'; ?>; border-radius: 4px;">
+            <div class="ocm-courier-service-info" style="background: <?php echo esc_attr($is_service_enabled ? '#e7f5ff' : '#fff3cd'); ?>; padding: 10px; margin-top: 10px; border-left: 3px solid <?php echo esc_attr($is_service_enabled ? '#2271b1' : '#d63638'); ?>; border-radius: 4px;">
                 <p style="margin: 5px 0; font-size: 12px;">
-                    <strong><?php _e('Selected Service:', 'shipsync'); ?></strong><br>
+                    <strong><?php esc_html_e('Selected Service:', 'shipsync'); ?></strong><br>
                     <?php echo esc_html($selected_courier_service->get_name()); ?>
                     <?php if (!$is_service_enabled): ?>
                         <span style="color: #d63638; font-size: 11px; font-weight: 600; margin-left: 8px;">
                             <span class="dashicons dashicons-warning" style="font-size: 14px; vertical-align: middle;"></span>
-                            <?php _e('(Disabled)', 'shipsync'); ?>
+                            <?php esc_html_e('(Disabled)', 'shipsync'); ?>
                         </span>
                         <br>
                         <small style="color: #646970; margin-top: 5px; display: block;">
-                            <?php _e('This courier service is currently disabled. Please enable it in settings or select a different service.', 'shipsync'); ?>
+                            <?php esc_html_e('This courier service is currently disabled. Please enable it in settings or select a different service.', 'shipsync'); ?>
                         </small>
                     <?php endif; ?>
                     <?php if ($order->get_meta(ShipSync_Meta_Keys::COURIER_SERVICE . '_from_checkout')): ?>
-                        <span style="color: #666; font-size: 11px; display: block; margin-top: 4px;"><?php echo '— ' . __('Selected by customer at checkout', 'shipsync'); ?></span>
+                        <span style="color: #666; font-size: 11px; display: block; margin-top: 4px;"><?php echo '— ' . esc_html__('Selected by customer at checkout', 'shipsync'); ?></span>
                     <?php endif; ?>
                 </p>
             </div>
@@ -141,14 +141,16 @@ class ShipSync_WooCommerce {
             ?>
             <div class="ocm-courier-service-info" style="background: #fff3cd; padding: 10px; margin-top: 10px; border-left: 3px solid #d63638; border-radius: 4px;">
                 <p style="margin: 5px 0; font-size: 12px;">
-                    <strong><?php _e('Selected Service:', 'shipsync'); ?></strong><br>
+                    <strong><?php esc_html_e('Selected Service:', 'shipsync'); ?></strong><br>
                     <span style="color: #d63638;">
                         <span class="dashicons dashicons-warning" style="font-size: 14px; vertical-align: middle;"></span>
-                        <?php printf(__('Unknown or Invalid (ID: %s)', 'shipsync'), esc_html($courier_service_id)); ?>
+                        <?php
+                        /* translators: %s: courier service ID */
+                        printf(esc_html__('Unknown or Invalid (ID: %s)', 'shipsync'), esc_html($courier_service_id)); ?>
                     </span>
                     <br>
                     <small style="color: #646970; margin-top: 5px; display: block;">
-                        <?php _e('The previously selected courier service is no longer available. Please select a different service.', 'shipsync'); ?>
+                        <?php esc_html_e('The previously selected courier service is no longer available. Please select a different service.', 'shipsync'); ?>
                     </small>
                 </p>
             </div>
@@ -159,9 +161,9 @@ class ShipSync_WooCommerce {
             <?php endif; ?>
 
             <p>
-                <label for="shipsync_courier_id"><strong><?php _e('Select Courier:', 'shipsync'); ?></strong></label>
+                <label for="shipsync_courier_id"><strong><?php esc_html_e('Select Courier:', 'shipsync'); ?></strong></label>
                 <select name="shipsync_courier_id" id="shipsync_courier_id" style="width: 100%;">
-                    <option value=""><?php _e('No courier assigned', 'shipsync'); ?></option>
+                    <option value=""><?php esc_html_e('No courier assigned', 'shipsync'); ?></option>
                     <?php foreach ($couriers as $courier): ?>
                         <option value="<?php echo esc_attr($courier->id); ?>" <?php selected($courier_id, $courier->id); ?>>
                             <?php echo esc_html($courier->name . ' - ' . $courier->vehicle_type); ?>
@@ -171,7 +173,7 @@ class ShipSync_WooCommerce {
 
                 <!-- Backward compatibility -->
                 <select name="ocm_courier_id" id="ocm_courier_id" style="display:none;">
-                    <option value=""><?php _e('No courier assigned', 'shipsync'); ?></option>
+                    <option value=""><?php esc_html_e('No courier assigned', 'shipsync'); ?></option>
                     <?php foreach ($couriers as $courier): ?>
                         <option value="<?php echo esc_attr($courier->id); ?>" <?php selected($courier_id, $courier->id); ?>>
                             <?php echo esc_html($courier->name . ' - ' . $courier->vehicle_type); ?>
@@ -179,7 +181,7 @@ class ShipSync_WooCommerce {
                     <?php endforeach; ?>
                 </select>
                 <p class="description" style="margin-top: 5px; font-size: 11px; color: #666;">
-                    <?php _e('Assign a specific courier personnel to this order.', 'shipsync'); ?>
+                    <?php esc_html_e('Assign a specific courier personnel to this order.', 'shipsync'); ?>
                 </p>
             </p>
 
@@ -188,10 +190,10 @@ class ShipSync_WooCommerce {
                 if ($courier):
             ?>
             <div class="ocm-courier-info" style="background: #f5f5f5; padding: 10px; margin-top: 10px; border-radius: 4px;">
-                <p style="margin: 5px 0;"><strong><?php _e('Courier Details:', 'shipsync'); ?></strong></p>
-                <p style="margin: 5px 0;"><strong><?php _e('Name:', 'shipsync'); ?></strong> <?php echo esc_html($courier->name); ?></p>
-                <p style="margin: 5px 0;"><strong><?php _e('Phone:', 'shipsync'); ?></strong> <?php echo esc_html($courier->phone); ?></p>
-                <p style="margin: 5px 0;"><strong><?php _e('Vehicle:', 'shipsync'); ?></strong> <?php echo esc_html($courier->vehicle_type); ?></p>
+                <p style="margin: 5px 0;"><strong><?php esc_html_e('Courier Details:', 'shipsync'); ?></strong></p>
+                <p style="margin: 5px 0;"><strong><?php esc_html_e('Name:', 'shipsync'); ?></strong> <?php echo esc_html($courier->name); ?></p>
+                <p style="margin: 5px 0;"><strong><?php esc_html_e('Phone:', 'shipsync'); ?></strong> <?php echo esc_html($courier->phone); ?></p>
+                <p style="margin: 5px 0;"><strong><?php esc_html_e('Vehicle:', 'shipsync'); ?></strong> <?php echo esc_html($courier->vehicle_type); ?></p>
             </div>
             <?php
                 endif;
@@ -207,9 +209,9 @@ class ShipSync_WooCommerce {
         // Check nonce
         // Verify nonce (accept both old and new nonce names for backward compatibility)
         $nonce_valid = false;
-        if (isset($_POST['shipsync_courier_nonce']) && wp_verify_nonce($_POST['shipsync_courier_nonce'], 'shipsync_save_courier')) {
+        if (isset($_POST['shipsync_courier_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['shipsync_courier_nonce'])), 'shipsync_save_courier')) {
             $nonce_valid = true;
-        } elseif (isset($_POST['ocm_courier_nonce']) && wp_verify_nonce($_POST['ocm_courier_nonce'], 'ocm_save_courier')) {
+        } elseif (isset($_POST['ocm_courier_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['ocm_courier_nonce'])), 'ocm_save_courier')) {
             $nonce_valid = true;
         }
         if (!$nonce_valid) {
@@ -228,7 +230,7 @@ class ShipSync_WooCommerce {
 
         // Save courier service selection
         if (isset($_POST['shipsync_courier_service_select'])) {
-            $courier_service_id = sanitize_text_field($_POST['shipsync_courier_service_select']);
+            $courier_service_id = sanitize_text_field(wp_unslash($_POST['shipsync_courier_service_select']));
             $old_courier_service_id = $order->get_meta(ShipSync_Meta_Keys::COURIER_SERVICE);
 
             if ($courier_service_id !== $old_courier_service_id) {
@@ -314,9 +316,9 @@ class ShipSync_WooCommerce {
         // Accept both new and old field names for backward compatibility
         $new_courier_id = 0;
         if (isset($_POST['shipsync_courier_id'])) {
-            $new_courier_id = intval($_POST['shipsync_courier_id']);
+            $new_courier_id = intval(wp_unslash($_POST['shipsync_courier_id']));
         } elseif (isset($_POST['ocm_courier_id'])) {
-            $new_courier_id = intval($_POST['ocm_courier_id']);
+            $new_courier_id = intval(wp_unslash($_POST['ocm_courier_id']));
         }
 
         if ($new_courier_id != $old_courier_id) {
@@ -378,7 +380,7 @@ class ShipSync_WooCommerce {
                 } else {
                     echo '<span style="color: #d63638;" title="' . esc_attr__('Invalid courier service ID', 'shipsync') . '">';
                     echo '<span class="dashicons dashicons-warning" style="font-size: 12px; vertical-align: middle;"></span> ';
-                    echo __('Unknown', 'shipsync');
+                    echo esc_html__('Unknown', 'shipsync');
                     echo '</span>';
                 }
             } else {
@@ -397,10 +399,10 @@ class ShipSync_WooCommerce {
                     echo esc_html($courier->name);
                     echo '</span>';
                 } else {
-                    echo '<span style="color: #999;">' . __('Unknown', 'shipsync') . '</span>';
+                    echo '<span style="color: #999;">' . esc_html__('Unknown', 'shipsync') . '</span>';
                 }
             } else {
-                echo '<span style="color: #999;">' . __('Not assigned', 'shipsync') . '</span>';
+                echo '<span style="color: #999;">' . esc_html__('Not assigned', 'shipsync') . '</span>';
             }
         }
     }
@@ -425,17 +427,17 @@ class ShipSync_WooCommerce {
         }
 
         if ($plain_text) {
-            echo "\n" . __('Courier Information', 'shipsync') . "\n";
-            echo __('Courier:', 'shipsync') . ' ' . $courier->name . "\n";
-            echo __('Vehicle:', 'shipsync') . ' ' . $courier->vehicle_type . "\n";
-            echo __('Phone:', 'shipsync') . ' ' . $courier->phone . "\n\n";
+            echo "\n" . esc_html__('Courier Information', 'shipsync') . "\n";
+            echo esc_html__('Courier:', 'shipsync') . ' ' . esc_html($courier->name) . "\n";
+            echo esc_html__('Vehicle:', 'shipsync') . ' ' . esc_html($courier->vehicle_type) . "\n";
+            echo esc_html__('Phone:', 'shipsync') . ' ' . esc_html($courier->phone) . "\n\n";
         } else {
             ?>
             <div style="margin-top: 30px; padding: 20px; background: #f5f5f5; border: 1px solid #ddd;">
-                <h2 style="margin: 0 0 15px 0; font-size: 18px;"><?php _e('Courier Information', 'shipsync'); ?></h2>
-                <p style="margin: 5px 0;"><strong><?php _e('Courier:', 'shipsync'); ?></strong> <?php echo esc_html($courier->name); ?></p>
-                <p style="margin: 5px 0;"><strong><?php _e('Vehicle:', 'shipsync'); ?></strong> <?php echo esc_html($courier->vehicle_type); ?></p>
-                <p style="margin: 5px 0;"><strong><?php _e('Phone:', 'shipsync'); ?></strong> <?php echo esc_html($courier->phone); ?></p>
+                <h2 style="margin: 0 0 15px 0; font-size: 18px;"><?php esc_html_e('Courier Information', 'shipsync'); ?></h2>
+                <p style="margin: 5px 0;"><strong><?php esc_html_e('Courier:', 'shipsync'); ?></strong> <?php echo esc_html($courier->name); ?></p>
+                <p style="margin: 5px 0;"><strong><?php esc_html_e('Vehicle:', 'shipsync'); ?></strong> <?php echo esc_html($courier->vehicle_type); ?></p>
+                <p style="margin: 5px 0;"><strong><?php esc_html_e('Phone:', 'shipsync'); ?></strong> <?php echo esc_html($courier->phone); ?></p>
             </div>
             <?php
         }
@@ -457,19 +459,19 @@ class ShipSync_WooCommerce {
 
         ?>
         <section class="woocommerce-order-courier-info">
-            <h2><?php _e('Courier Information', 'shipsync'); ?></h2>
+            <h2><?php esc_html_e('Courier Information', 'shipsync'); ?></h2>
             <table class="woocommerce-table woocommerce-table--courier-info shop_table courier_info">
                 <tbody>
                     <tr>
-                        <th><?php _e('Courier:', 'shipsync'); ?></th>
+                        <th><?php esc_html_e('Courier:', 'shipsync'); ?></th>
                         <td><?php echo esc_html($courier->name); ?></td>
                     </tr>
                     <tr>
-                        <th><?php _e('Vehicle:', 'shipsync'); ?></th>
+                        <th><?php esc_html_e('Vehicle:', 'shipsync'); ?></th>
                         <td><?php echo esc_html($courier->vehicle_type); ?></td>
                     </tr>
                     <tr>
-                        <th><?php _e('Contact:', 'shipsync'); ?></th>
+                        <th><?php esc_html_e('Contact:', 'shipsync'); ?></th>
                         <td><?php echo esc_html($courier->phone); ?></td>
                     </tr>
                 </tbody>
@@ -567,7 +569,7 @@ class ShipSync_WooCommerce {
      */
     public function save_courier_service_checkout_field($order_id) {
         if (!empty($_POST['shipsync_courier_service'])) {
-            $courier_service = sanitize_text_field($_POST['shipsync_courier_service']);
+            $courier_service = sanitize_text_field(wp_unslash($_POST['shipsync_courier_service']));
 
             // Validate that it's a valid courier service
             $courier_manager = ShipSync_Courier_Manager::instance();
@@ -594,7 +596,8 @@ class ShipSync_WooCommerce {
                             add_action('admin_notices', function() use ($order_id, $e) {
                                 printf(
                                     '<div class="notice notice-error"><p>%s</p></div>',
-                                    sprintf(__('ShipSync: Failed to save courier service selection for order #%d: %s', 'shipsync'), $order_id, $e->getMessage())
+                                    /* translators: 1: order ID, 2: error message */
+                                    sprintf(esc_html__('ShipSync: Failed to save courier service selection for order #%d: %s', 'shipsync'), $order_id, esc_html($e->getMessage()))
                                 );
                             });
                         }
@@ -623,10 +626,12 @@ class ShipSync_WooCommerce {
             ?>
             <div class="address">
                 <p>
-                    <strong><?php _e('Preferred Courier Service:', 'shipsync'); ?></strong><br>
+                    <strong><?php esc_html_e('Preferred Courier Service:', 'shipsync'); ?></strong><br>
                     <span style="color: #d63638;">
                         <span class="dashicons dashicons-warning" style="font-size: 14px; vertical-align: middle;"></span>
-                        <?php printf(__('Unknown or Invalid (ID: %s)', 'shipsync'), esc_html($courier_service_id)); ?>
+                        <?php
+                        /* translators: %s: courier service ID */
+                        printf(esc_html__('Unknown or Invalid (ID: %s)', 'shipsync'), esc_html($courier_service_id)); ?>
                     </span>
                 </p>
             </div>
@@ -639,12 +644,12 @@ class ShipSync_WooCommerce {
         ?>
         <div class="address">
             <p>
-                <strong><?php _e('Preferred Courier Service:', 'shipsync'); ?></strong><br>
+                <strong><?php esc_html_e('Preferred Courier Service:', 'shipsync'); ?></strong><br>
                 <?php echo esc_html($courier->get_name()); ?>
                 <?php if (!$is_enabled): ?>
                     <span style="color: #d63638; margin-left: 8px; font-size: 12px;">
                         <span class="dashicons dashicons-warning" style="font-size: 14px; vertical-align: middle;"></span>
-                        <?php _e('(Disabled)', 'shipsync'); ?>
+                        <?php esc_html_e('(Disabled)', 'shipsync'); ?>
                     </span>
                 <?php endif; ?>
             </p>

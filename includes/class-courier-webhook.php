@@ -160,7 +160,7 @@ class ShipSync_Courier_Webhook {
 
                 // Check query parameter
                 if ($auth_method === 'query' || $auth_method === 'both') {
-                    $query_token = isset($_GET['token']) ? sanitize_text_field($_GET['token']) : '';
+                    $query_token = isset($_GET['token']) ? sanitize_text_field(wp_unslash($_GET['token'])) : '';
                     if (!empty($query_token) && hash_equals($webhook_token, $query_token)) {
                         $authenticated = true;
                     }
@@ -168,7 +168,7 @@ class ShipSync_Courier_Webhook {
 
                 // Check header (X-Webhook-Token)
                 if (!$authenticated && ($auth_method === 'header' || $auth_method === 'both')) {
-                    $header_token = isset($_SERVER['HTTP_X_WEBHOOK_TOKEN']) ? sanitize_text_field($_SERVER['HTTP_X_WEBHOOK_TOKEN']) : '';
+                    $header_token = isset($_SERVER['HTTP_X_WEBHOOK_TOKEN']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_X_WEBHOOK_TOKEN'])) : '';
                     if (!empty($header_token) && hash_equals($webhook_token, $header_token)) {
                         $authenticated = true;
                     }
@@ -176,7 +176,7 @@ class ShipSync_Courier_Webhook {
 
                 // Check API token (X-API-Token)
                 if (!$authenticated && ($auth_method === 'api_token' || $auth_method === 'both')) {
-                    $api_token = isset($_SERVER['HTTP_X_API_TOKEN']) ? sanitize_text_field($_SERVER['HTTP_X_API_TOKEN']) : '';
+                    $api_token = isset($_SERVER['HTTP_X_API_TOKEN']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_X_API_TOKEN'])) : '';
                     if (!empty($api_token) && hash_equals($webhook_token, $api_token)) {
                         $authenticated = true;
                     }
@@ -184,10 +184,10 @@ class ShipSync_Courier_Webhook {
 
                 // Check Bearer token (Authorization: Bearer <token>)
                 if (!$authenticated && ($auth_method === 'bearer' || $auth_method === 'both')) {
-                    $auth_header = isset($_SERVER['HTTP_AUTHORIZATION']) ? sanitize_text_field($_SERVER['HTTP_AUTHORIZATION']) : '';
+                    $auth_header = isset($_SERVER['HTTP_AUTHORIZATION']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_AUTHORIZATION'])) : '';
                     // Also check REDIRECT_HTTP_AUTHORIZATION for some server configurations
                     if (empty($auth_header) && isset($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
-                        $auth_header = sanitize_text_field($_SERVER['REDIRECT_HTTP_AUTHORIZATION']);
+                        $auth_header = sanitize_text_field(wp_unslash($_SERVER['REDIRECT_HTTP_AUTHORIZATION']));
                     }
                     if (!empty($auth_header)) {
                         // Check for Bearer token format
@@ -326,14 +326,14 @@ class ShipSync_Courier_Webhook {
         $ip = '';
 
         if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-            $ip = $_SERVER['HTTP_CLIENT_IP'];
+            $ip = sanitize_text_field(wp_unslash($_SERVER['HTTP_CLIENT_IP']));
         } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-        } else {
-            $ip = $_SERVER['REMOTE_ADDR'];
+            $ip = sanitize_text_field(wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR']));
+        } elseif (!empty($_SERVER['REMOTE_ADDR'])) {
+            $ip = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']));
         }
 
-        return sanitize_text_field($ip);
+        return $ip;
     }
 
     /**

@@ -10,11 +10,11 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: shipsync
  * Domain Path: /languages
- * Requires at least: 5.0
- * Tested up to: 6.4
+ * Requires at least: 6.0
+ * Tested up to: 6.7
  * Requires PHP: 7.4
- * WC requires at least: 5.0
- * WC tested up to: 8.5
+ * WC requires at least: 7.0
+ * WC tested up to: 9.5
  * Network: false
  */
 
@@ -33,17 +33,6 @@ if (file_exists($autoload_file)) {
 define("SHIPSYNC_PLUGIN_URL", plugin_dir_url(__FILE__));
 define("SHIPSYNC_PLUGIN_PATH", plugin_dir_path(__FILE__));
 define("SHIPSYNC_VERSION", "2.1.0");
-
-// Legacy constants for backwards compatibility
-if (!defined("SHIPSYNC_PLUGIN_URL")) {
-    define("SHIPSYNC_PLUGIN_URL", SHIPSYNC_PLUGIN_URL);
-}
-if (!defined("SHIPSYNC_PLUGIN_PATH")) {
-    define("SHIPSYNC_PLUGIN_PATH", SHIPSYNC_PLUGIN_PATH);
-}
-if (!defined("SHIPSYNC_VERSION")) {
-    define("SHIPSYNC_VERSION", SHIPSYNC_VERSION);
-}
 
 // Initialize WP Dependency Installer after WordPress functions are loaded (if available)
 add_action(
@@ -98,7 +87,6 @@ class ShipSync_Plugin
         require_once $includes_path . 'class-woocommerce.php';
         require_once $includes_path . 'class-courier-manager.php';
         require_once $includes_path . 'class-courier-webhook.php';
-        require_once $includes_path . 'class-ajax.php';
         require_once $includes_path . 'class-frontend.php';
         require_once $includes_path . 'class-notifications.php';
         require_once $includes_path . 'class-widget.php';
@@ -132,26 +120,26 @@ class ShipSync_Plugin
         if (!class_exists("WooCommerce")) { ?>
             <div class="notice notice-error">
                 <p>
-                    <strong><?php _e(
+                    <strong><?php esc_html_e(
                         "ShipSync",
                         "shipsync",
                     ); ?></strong>
-                    <?php _e("requires", "shipsync"); ?>
-                    <strong><?php _e(
+                    <?php esc_html_e("requires", "shipsync"); ?>
+                    <strong><?php esc_html_e(
                         "WooCommerce",
                         "shipsync",
                     ); ?></strong>
-                    <?php _e(
+                    <?php esc_html_e(
                         "to be installed and active.",
                         "shipsync",
                     ); ?>
                     <?php if (current_user_can("install_plugins")): ?>
                         <br>
-                        <a href="<?php echo admin_url(
-                            "plugin-install.php?tab=plugin-information&plugin=woocommerce",
-                        ); ?>"
+                        <a href="<?php echo esc_url(admin_url(
+                            "plugin-install.php?tab=plugin-information&plugin=woocommerce"
+                        )); ?>"
                            class="button button-primary" style="margin-top: 10px;">
-                            <?php _e(
+                            <?php esc_html_e(
                                 "Install WooCommerce",
                                 "shipsync",
                             ); ?>
@@ -209,14 +197,33 @@ class ShipSync_Plugin
         // Initialize frontend
         new ShipSync_Frontend();
 
-        // Initialize AJAX
-        new ShipSync_Ajax();
-
         // Initialize notifications
         new ShipSync_Notifications();
 
+        // Register REST API controllers
+        add_action("rest_api_init", [$this, "register_rest_controllers"]);
+
         // Register widget
         add_action("widgets_init", [$this, "register_widget"]);
+    }
+
+    /**
+     * Register REST API controllers.
+     */
+    public function register_rest_controllers()
+    {
+        $controllers = array(
+            new ShipSync_Orders_Controller(),
+            new ShipSync_Courier_Orders_Controller(),
+            new ShipSync_Couriers_Controller(),
+            new ShipSync_Settings_Controller(),
+            new ShipSync_Webhook_Controller(),
+            new ShipSync_Tracking_Controller(),
+        );
+
+        foreach ($controllers as $controller) {
+            $controller->register_routes();
+        }
     }
 
     public function register_widget()
@@ -230,10 +237,10 @@ class ShipSync_Plugin
             // Check PHP version
             if (version_compare(PHP_VERSION, "7.4", "<")) {
                 wp_die(
-                    __(
-                        "ShipSync requires PHP 7.4 or higher. You are running PHP " .
-                            PHP_VERSION,
-                        "shipsync",
+                    sprintf(
+                        /* translators: %s: PHP version number */
+                        esc_html__("ShipSync requires PHP 7.4 or higher. You are running PHP %s", "shipsync"),
+                        esc_html(PHP_VERSION)
                     ),
                 );
             }
@@ -257,8 +264,8 @@ class ShipSync_Plugin
                 "ShipSync Activation Error: " . $e->getMessage(),
             );
             wp_die(
-                __("Plugin activation failed: ", "shipsync") .
-                    $e->getMessage(),
+                esc_html__("Plugin activation failed: ", "shipsync") .
+                    esc_html($e->getMessage()),
             );
         }
     }

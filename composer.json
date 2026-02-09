@@ -3,7 +3,7 @@
   "description": "Bangladesh courier integration for WooCommerce. Track deliveries with Steadfast, Pathao, RedX and other local courier services.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "Rakibul Yeasin",
   "author_email": "ryeasin03@gmail.com",
   "author_url": "https://example.com",
@@ -29,7 +29,8 @@
     "afragen/wp-dependency-installer": "^4.3"
   },
   "require-dev": {
-    "php-stubs/wordpress-stubs": "^6.8.3"
+    "php-stubs/woocommerce-stubs": "^10.5",
+    "php-stubs/wordpress-stubs": "^6.9"
   },
   "config": {
     "optimize-autoloader": true,

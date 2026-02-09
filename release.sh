@@ -145,6 +145,43 @@ create_release() {
     echo -e "4. Upload plugin zip file (if needed)\n"
 }
 
+# Function to create distribution zip
+create_zip() {
+    check_version
+
+    ZIP_NAME="shipsync-${VERSION}.zip"
+    BUILD_DIR=$(mktemp -d)
+    PLUGIN_DIR="${BUILD_DIR}/shipsync"
+
+    echo -e "${BLUE}Creating distribution zip: ${ZIP_NAME}${NC}\n"
+
+    # Copy plugin files, excluding dev-only items
+    mkdir -p "$PLUGIN_DIR"
+    rsync -a --exclude-from=- . "$PLUGIN_DIR" <<'EXCLUDE'
+app/
+.git/
+.gitignore
+.claude/
+CLAUDE.md
+RELEASE.md
+compose.yml
+node_modules/
+.eslintrc*
+*.log
+.env*
+EXCLUDE
+
+    # Create zip
+    cd "$BUILD_DIR"
+    zip -r "${OLDPWD}/${ZIP_NAME}" shipsync/ -q
+    cd "$OLDPWD"
+
+    # Cleanup
+    rm -rf "$BUILD_DIR"
+
+    echo -e "${GREEN}✅ Created ${ZIP_NAME}${NC}\n"
+}
+
 # Function to show help
 show_help() {
     echo "ShipSync Release Script"
@@ -153,6 +190,7 @@ show_help() {
     echo ""
     echo "Commands:"
     echo "  release     Create a new release (default)"
+    echo "  zip         Create distribution zip (excludes dev files)"
     echo "  version     Show current version"
     echo "  help        Show this help message"
     echo ""
@@ -162,6 +200,9 @@ show_help() {
 case "${1:-release}" in
     release)
         create_release
+        ;;
+    zip)
+        create_zip
         ;;
     version)
         check_version

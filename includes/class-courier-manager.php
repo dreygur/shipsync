@@ -271,11 +271,6 @@ class ShipSync_Courier_Manager {
         add_action('wp_ajax_shipsync_check_courier_status', array($this, 'ajax_check_courier_status'));
         add_action('wp_ajax_shipsync_validate_courier_credentials', array($this, 'ajax_validate_credentials'));
 
-        // Backward compatibility: Register old AJAX actions
-        add_action('wp_ajax_ocm_send_to_courier', array($this, 'ajax_send_to_courier'));
-        add_action('wp_ajax_ocm_check_courier_status', array($this, 'ajax_check_courier_status'));
-        add_action('wp_ajax_ocm_validate_courier_credentials', array($this, 'ajax_validate_credentials'));
-
         // Add bulk action to orders list
         add_filter('bulk_actions-edit-shop_order', array($this, 'add_bulk_actions'));
         add_filter('handle_bulk_actions-edit-shop_order', array($this, 'handle_bulk_actions'), 10, 3);
@@ -347,7 +342,7 @@ class ShipSync_Courier_Manager {
         $enabled_couriers = $this->get_enabled_couriers();
 
         if (empty($enabled_couriers)) {
-            echo '<p>' . __('No courier services are enabled. Please configure courier settings.', 'shipsync') . '</p>';
+            echo '<p>' . esc_html__('No courier services are enabled. Please configure courier settings.', 'shipsync') . '</p>';
             return;
         }
 
@@ -375,32 +370,32 @@ class ShipSync_Courier_Manager {
                     <div class="ocm-courier-info" style="margin-bottom: 15px; padding: 10px; background: #f9f9f9; border-left: 3px solid #0073aa;">
                         <h4 style="margin: 0 0 10px 0;"><?php echo esc_html($data['name']); ?></h4>
                         <p style="margin: 5px 0;">
-                            <strong><?php _e('Tracking Code:', 'shipsync'); ?></strong><br>
+                            <strong><?php esc_html_e('Tracking Code:', 'shipsync'); ?></strong><br>
                             <code><?php echo esc_html($data['tracking_code']); ?></code>
                         </p>
                         <?php if ($data['consignment_id']): ?>
                             <p style="margin: 5px 0;">
-                                <strong><?php _e('Consignment ID:', 'shipsync'); ?></strong><br>
+                                <strong><?php esc_html_e('Consignment ID:', 'shipsync'); ?></strong><br>
                                 <?php echo esc_html($data['consignment_id']); ?>
                             </p>
                         <?php endif; ?>
                         <?php if ($data['status']): ?>
                             <p style="margin: 5px 0;">
-                                <strong><?php _e('Status:', 'shipsync'); ?></strong><br>
+                                <strong><?php esc_html_e('Status:', 'shipsync'); ?></strong><br>
                                 <span class="ocm-status-badge"><?php echo esc_html(ucfirst(str_replace('_', ' ', $data['status']))); ?></span>
                             </p>
                         <?php endif; ?>
-                        <button type="button" class="button ocm-check-status" data-order-id="<?php echo $order->get_id(); ?>" data-courier="<?php echo esc_attr($courier_id); ?>">
-                            <?php _e('Check Status', 'shipsync'); ?>
+                        <button type="button" class="button ocm-check-status" data-order-id="<?php echo esc_attr($order->get_id()); ?>" data-courier="<?php echo esc_attr($courier_id); ?>">
+                            <?php esc_html_e('Check Status', 'shipsync'); ?>
                         </button>
                     </div>
                 <?php endforeach;
             else: ?>
                 <div class="ocm-send-to-courier">
                     <p>
-                        <label for="ocm_courier_service"><?php _e('Select Courier Service:', 'shipsync'); ?></label>
+                        <label for="ocm_courier_service"><?php esc_html_e('Select Courier Service:', 'shipsync'); ?></label>
                         <select id="ocm_courier_service" style="width: 100%; margin-top: 5px;">
-                            <option value=""><?php _e('-- Select --', 'shipsync'); ?></option>
+                            <option value=""><?php esc_html_e('-- Select --', 'shipsync'); ?></option>
                             <?php foreach ($enabled_couriers as $courier): ?>
                                 <option value="<?php echo esc_attr($courier->get_id()); ?>">
                                     <?php echo esc_html($courier->get_name()); ?>
@@ -410,13 +405,13 @@ class ShipSync_Courier_Manager {
                     </p>
 
                     <p>
-                        <label for="ocm_delivery_note"><?php _e('Delivery Note (Optional):', 'shipsync'); ?></label>
+                        <label for="ocm_delivery_note"><?php esc_html_e('Delivery Note (Optional):', 'shipsync'); ?></label>
                         <textarea id="ocm_delivery_note" rows="3" style="width: 100%; margin-top: 5px;"></textarea>
                     </p>
 
                     <p>
-                        <button type="button" class="button button-primary ocm-send-order" data-order-id="<?php echo $order->get_id(); ?>" style="width: 100%;">
-                            <?php _e('Send to Courier', 'shipsync'); ?>
+                        <button type="button" class="button button-primary ocm-send-order" data-order-id="<?php echo esc_attr($order->get_id()); ?>" style="width: 100%;">
+                            <?php esc_html_e('Send to Courier', 'shipsync'); ?>
                         </button>
                     </p>
 
@@ -426,8 +421,7 @@ class ShipSync_Courier_Manager {
         </div>
 
         <?php
-        // Inline JavaScript has been moved to assets/js/admin.js
-        // Script is enqueued via admin_enqueue_scripts hook
+        // Meta box JS is enqueued via WooCommerce order edit screen.
     }
 
     /**
@@ -443,9 +437,9 @@ class ShipSync_Courier_Manager {
             wp_send_json_error(array('message' => __('Permission denied', 'shipsync')));
         }
 
-        $order_id = isset($_POST['order_id']) ? intval($_POST['order_id']) : 0;
-        $courier_id = isset($_POST['courier']) ? sanitize_text_field($_POST['courier']) : '';
-        $note = isset($_POST['note']) ? sanitize_textarea_field($_POST['note']) : '';
+        $order_id = isset($_POST['order_id']) ? intval(wp_unslash($_POST['order_id'])) : 0;
+        $courier_id = isset($_POST['courier']) ? sanitize_text_field(wp_unslash($_POST['courier'])) : '';
+        $note = isset($_POST['note']) ? sanitize_textarea_field(wp_unslash($_POST['note'])) : '';
 
         $order = wc_get_order($order_id);
         if (!$order) {
@@ -484,8 +478,8 @@ class ShipSync_Courier_Manager {
             wp_send_json_error(array('message' => __('Permission denied', 'shipsync')));
         }
 
-        $order_id = isset($_POST['order_id']) ? intval($_POST['order_id']) : 0;
-        $courier_id = isset($_POST['courier']) ? sanitize_text_field($_POST['courier']) : '';
+        $order_id = isset($_POST['order_id']) ? intval(wp_unslash($_POST['order_id'])) : 0;
+        $courier_id = isset($_POST['courier']) ? sanitize_text_field(wp_unslash($_POST['courier'])) : '';
 
         $order = wc_get_order($order_id);
         if (!$order) {
@@ -528,7 +522,7 @@ class ShipSync_Courier_Manager {
             wp_send_json_error(array('message' => __('Permission denied', 'shipsync')));
         }
 
-        $courier_id = isset($_POST['courier']) ? sanitize_text_field($_POST['courier']) : '';
+        $courier_id = isset($_POST['courier']) ? sanitize_text_field(wp_unslash($_POST['courier'])) : '';
 
         $courier = $this->get_courier($courier_id);
         if (!$courier) {

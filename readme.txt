@@ -2,10 +2,10 @@
 Contributors: rakibulyeasin
 Donate link: https://example.com
 Tags: woocommerce, courier, delivery, shipping, tracking, bangladesh, steadfast, pathao, redx
-Requires at least: 5.0
-Tested up to: 6.4
+Requires at least: 6.0
+Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,18 @@ For Steadfast and RedX, the respective WordPress plugins are recommended (but op
 
 == Changelog ==
 
+= 2.1.0 =
+* New: Modern Vue 3 admin SPA with Pinia state management
+* New: REST API controllers for orders, couriers, settings, webhooks, and tracking
+* New: Frontend tracking widget rebuilt as Vue component
+* New: Courier service selector at checkout
+* Improved: Full WPCS compliance — all output escaped, all input sanitized
+* Improved: HPOS-compatible for WooCommerce High-Performance Order Storage
+* Improved: Replaced jQuery admin UI with Vue 3 + Tailwind CSS
+* Improved: Replaced admin-ajax.php handlers with WP REST API
+* Fixed: Multiple PHP 8.x compatibility improvements
+* Dev: Vite build pipeline for frontend assets
+
 = 2.0.0 =
 * Initial release
 * Multi-courier support (Steadfast, Pathao, RedX)
@@ -77,6 +89,9 @@ For Steadfast and RedX, the respective WordPress plugins are recommended (but op
 * Customer tracking widget
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+Major update: Modern Vue 3 admin interface, REST API, full WPCS compliance, and HPOS compatibility. Backward compatible with existing data.
 
 = 2.0.0 =
 Initial release of ShipSync.

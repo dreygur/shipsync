@@ -17,7 +17,7 @@ services:
     depends_on:
       - db
     volumes:
-      - .:/var/www/html/wp-content/plugins/shipsync
+      - .:/var/www/html/wp-content/plugins/shipsync:Z
 
   db:
     image: mysql:8.0

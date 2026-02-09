@@ -50,7 +50,7 @@ class ShipSync_Order_Card_Widget extends WP_Widget {
                     <div class="ocm-order-item">
                         <div class="ocm-order-header">
                             <span class="ocm-order-number"><?php echo esc_html($order->order_number); ?></span>
-                            <span class="ocm-order-total">$<?php echo number_format($order->total_amount, 2); ?></span>
+                            <span class="ocm-order-total">$<?php echo esc_html(number_format($order->total_amount, 2)); ?></span>
                         </div>
 
                         <div class="ocm-order-details">
@@ -69,13 +69,13 @@ class ShipSync_Order_Card_Widget extends WP_Widget {
 
                             <?php if ($show_courier && $order->courier_name): ?>
                                 <div class="ocm-courier-info">
-                                    <span class="ocm-courier-label"><?php _e('Courier:', 'shipsync'); ?></span>
+                                    <span class="ocm-courier-label"><?php esc_html_e('Courier:', 'shipsync'); ?></span>
                                     <span class="ocm-courier-name"><?php echo esc_html($order->courier_name); ?></span>
                                 </div>
                             <?php endif; ?>
 
                             <div class="ocm-order-date">
-                                <?php echo date('M j, Y g:i A', strtotime($order->created_at)); ?>
+                                <?php echo esc_html(date('M j, Y g:i A', strtotime($order->created_at))); ?>
                             </div>
                         </div>
                     </div>
@@ -83,13 +83,13 @@ class ShipSync_Order_Card_Widget extends WP_Widget {
             </div>
 
             <div class="ocm-widget-footer">
-                <a href="<?php echo admin_url('admin.php?page=ocm-orders'); ?>" class="ocm-view-all-btn">
-                    <?php _e('View All Orders', 'shipsync'); ?>
+                <a href="<?php echo esc_url( admin_url('admin.php?page=shipsync') ); ?>" class="ocm-view-all-btn">
+                    <?php esc_html_e('View All Orders', 'shipsync'); ?>
                 </a>
             </div>
         <?php else: ?>
             <div class="ocm-no-orders">
-                <p><?php _e('No orders found.', 'shipsync'); ?></p>
+                <p><?php esc_html_e('No orders found.', 'shipsync'); ?></p>
             </div>
         <?php endif;
 
@@ -103,31 +103,31 @@ class ShipSync_Order_Card_Widget extends WP_Widget {
         $show_courier = !empty($instance['show_courier']);
         ?>
         <p>
-            <label for="<?php echo $this->get_field_id('title'); ?>"><?php _e('Title:', 'shipsync'); ?></label>
-            <input class="widefat" id="<?php echo $this->get_field_id('title'); ?>"
-                   name="<?php echo $this->get_field_name('title'); ?>" type="text"
+            <label for="<?php echo esc_attr($this->get_field_id('title')); ?>"><?php esc_html_e('Title:', 'shipsync'); ?></label>
+            <input class="widefat" id="<?php echo esc_attr($this->get_field_id('title')); ?>"
+                   name="<?php echo esc_attr($this->get_field_name('title')); ?>" type="text"
                    value="<?php echo esc_attr($title); ?>">
         </p>
 
         <p>
-            <label for="<?php echo $this->get_field_id('limit'); ?>"><?php _e('Number of orders to display:', 'shipsync'); ?></label>
-            <input class="widefat" id="<?php echo $this->get_field_id('limit'); ?>"
-                   name="<?php echo $this->get_field_name('limit'); ?>" type="number"
+            <label for="<?php echo esc_attr($this->get_field_id('limit')); ?>"><?php esc_html_e('Number of orders to display:', 'shipsync'); ?></label>
+            <input class="widefat" id="<?php echo esc_attr($this->get_field_id('limit')); ?>"
+                   name="<?php echo esc_attr($this->get_field_name('limit')); ?>" type="number"
                    value="<?php echo esc_attr($limit); ?>" min="1" max="20">
         </p>
 
         <p>
             <input class="checkbox" type="checkbox" <?php checked($show_status); ?>
-                   id="<?php echo $this->get_field_id('show_status'); ?>"
-                   name="<?php echo $this->get_field_name('show_status'); ?>">
-            <label for="<?php echo $this->get_field_id('show_status'); ?>"><?php _e('Show order status', 'shipsync'); ?></label>
+                   id="<?php echo esc_attr($this->get_field_id('show_status')); ?>"
+                   name="<?php echo esc_attr($this->get_field_name('show_status')); ?>">
+            <label for="<?php echo esc_attr($this->get_field_id('show_status')); ?>"><?php esc_html_e('Show order status', 'shipsync'); ?></label>
         </p>
 
         <p>
             <input class="checkbox" type="checkbox" <?php checked($show_courier); ?>
-                   id="<?php echo $this->get_field_id('show_courier'); ?>"
-                   name="<?php echo $this->get_field_name('show_courier'); ?>">
-            <label for="<?php echo $this->get_field_id('show_courier'); ?>"><?php _e('Show courier information', 'shipsync'); ?></label>
+                   id="<?php echo esc_attr($this->get_field_id('show_courier')); ?>"
+                   name="<?php echo esc_attr($this->get_field_name('show_courier')); ?>">
+            <label for="<?php echo esc_attr($this->get_field_id('show_courier')); ?>"><?php esc_html_e('Show courier information', 'shipsync'); ?></label>
         </p>
         <?php
     }

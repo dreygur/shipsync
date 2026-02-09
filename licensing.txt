@@ -1,0 +1,39 @@
+ShipSync — License Information
+==============================
+
+ShipSync is sold exclusively through Envato Market (CodeCanyon).
+
+Regular License
+---------------
+- Use on a single end product (one WordPress site)
+- End product is NOT sold to end users
+- Includes future updates and 6 months of support
+- Cannot be redistributed or included in other products for sale
+
+Extended License
+----------------
+- Use on a single end product (one WordPress site)
+- End product CAN be sold to end users (SaaS, client projects, etc.)
+- Includes future updates and 12 months of support
+- Cannot be redistributed as a standalone plugin
+
+What You CAN Do
+- Install on one WordPress site per license
+- Modify the source code for your own use
+- Use in a client project (Regular: free product; Extended: paid product)
+
+What You CANNOT Do
+- Redistribute, resell, or share the plugin files
+- Use one license on multiple sites
+- Remove or alter the copyright notices
+- Include in a plugin/theme bundle for distribution
+
+For full license terms, see:
+https://codecanyon.net/licenses/standard
+
+Support
+-------
+Support is provided through the CodeCanyon item comments/support tab.
+For bug reports and feature requests, contact the author through CodeCanyon.
+
+Copyright (c) 2024-2026 Rakibul Yeasin. All rights reserved.

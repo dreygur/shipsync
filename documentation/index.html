@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShipSync Documentation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; background: #f5f5f5; }
+  .wrapper { max-width: 960px; margin: 0 auto; padding: 40px 20px; }
+  header { text-align: center; margin-bottom: 40px; }
+  header h1 { font-size: 32px; margin-bottom: 8px; color: #1a1a1a; }
+  header p { font-size: 16px; color: #666; }
+  nav { background: #fff; border-radius: 8px; padding: 24px; margin-bottom: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  nav h2 { font-size: 18px; margin-bottom: 12px; }
+  nav ul { list-style: none; columns: 2; }
+  nav ul li { margin-bottom: 8px; }
+  nav ul li a { color: #2271b1; text-decoration: none; }
+  nav ul li a:hover { text-decoration: underline; }
+  section { background: #fff; border-radius: 8px; padding: 32px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  section h2 { font-size: 24px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #f0f0f0; color: #1a1a1a; }
+  section h3 { font-size: 18px; margin: 20px 0 10px; color: #333; }
+  p { margin-bottom: 12px; }
+  ol, ul { margin: 12px 0 12px 24px; }
+  li { margin-bottom: 6px; }
+  code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 14px; }
+  pre { background: #1a1a2e; color: #e0e0e0; padding: 16px; border-radius: 6px; overflow-x: auto; margin: 12px 0; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eee; }
+  th { background: #f8f8f8; font-weight: 600; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: 600; }
+  .badge-required { background: #fce4e4; color: #d63638; }
+  .badge-optional { background: #e7f5ff; color: #2271b1; }
+  .note { background: #fff8e1; border-left: 4px solid #ffb300; padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 16px 0; }
+  .note strong { color: #e65100; }
+  footer { text-align: center; color: #999; font-size: 13px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<header>
+  <h1>ShipSync Documentation</h1>
+  <p>Bangladesh Courier Integration for WooCommerce &mdash; v2.1.0</p>
+</header>
+
+<nav>
+  <h2>Table of Contents</h2>
+  <ul>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#installation">Installation</a></li>
+    <li><a href="#configuration">Configuration</a></li>
+    <li><a href="#courier-setup">Courier Setup</a></li>
+    <li><a href="#orders">Orders Management</a></li>
+    <li><a href="#courier-orders">Courier Orders</a></li>
+    <li><a href="#tracking">Tracking Widget</a></li>
+    <li><a href="#webhooks">Webhook Configuration</a></li>
+    <li><a href="#settings">Settings Reference</a></li>
+    <li><a href="#faq">FAQ / Troubleshooting</a></li>
+  </ul>
+</nav>
+
+<section id="requirements">
+  <h2>Requirements</h2>
+  <table>
+    <tr><th>Software</th><th>Minimum</th><th>Recommended</th></tr>
+    <tr><td>WordPress</td><td>6.0</td><td>6.7+</td></tr>
+    <tr><td>WooCommerce</td><td>7.0</td><td>9.0+</td></tr>
+    <tr><td>PHP</td><td>7.4</td><td>8.1+</td></tr>
+  </table>
+  <p>ShipSync is fully compatible with WooCommerce High-Performance Order Storage (HPOS).</p>
+</section>
+
+<section id="installation">
+  <h2>Installation</h2>
+  <ol>
+    <li>Upload the <code>shipsync</code> folder to <code>/wp-content/plugins/</code>, or install via the WordPress plugin installer.</li>
+    <li>Activate the plugin through <strong>Plugins &gt; Installed Plugins</strong>.</li>
+    <li>Ensure WooCommerce is installed and activated (required dependency).</li>
+    <li>Navigate to <strong>ShipSync</strong> in the admin sidebar to access the dashboard.</li>
+  </ol>
+  <div class="note">
+    <strong>Note:</strong> If WooCommerce is not active, ShipSync will display a notice prompting you to install it.
+  </div>
+</section>
+
+<section id="configuration">
+  <h2>Configuration</h2>
+  <p>After activation, go to <strong>ShipSync &gt; Settings</strong> to configure your general settings:</p>
+  <ul>
+    <li><strong>Orders per page</strong> &mdash; How many orders to display per page in the admin dashboard.</li>
+    <li><strong>Enable notifications</strong> &mdash; Toggle email notifications for order status changes.</li>
+    <li><strong>Show courier on order email</strong> &mdash; Include courier details in WooCommerce order emails.</li>
+  </ul>
+</section>
+
+<section id="courier-setup">
+  <h2>Courier Setup</h2>
+  <p>Go to <strong>ShipSync &gt; Courier Settings</strong> to configure each courier service.</p>
+
+  <h3>Steadfast Courier</h3>
+  <table>
+    <tr><th>Field</th><th>Description</th></tr>
+    <tr><td>API Key</td><td>Your Steadfast API key from the merchant panel.</td></tr>
+    <tr><td>Secret Key</td><td>Your Steadfast secret key.</td></tr>
+    <tr><td>Enabled</td><td>Toggle to enable/disable this courier.</td></tr>
+  </table>
+  <p>Get your API credentials from <code>https://steadfast.com.bd</code> merchant panel.</p>
+
+  <h3>Pathao Courier</h3>
+  <table>
+    <tr><th>Field</th><th>Description</th></tr>
+    <tr><td>Client ID</td><td>OAuth2 client ID from Pathao merchant panel.</td></tr>
+    <tr><td>Client Secret</td><td>OAuth2 client secret.</td></tr>
+    <tr><td>Username / Password</td><td>Your Pathao merchant account credentials.</td></tr>
+    <tr><td>Enabled</td><td>Toggle to enable/disable this courier.</td></tr>
+  </table>
+  <p>Get your API credentials from <code>https://merchant.pathao.com</code>.</p>
+
+  <h3>RedX Courier</h3>
+  <table>
+    <tr><th>Field</th><th>Description</th></tr>
+    <tr><td>API Token</td><td>Your RedX API access token.</td></tr>
+    <tr><td>Enabled</td><td>Toggle to enable/disable this courier.</td></tr>
+  </table>
+  <p>Get your API token from the RedX merchant dashboard.</p>
+
+  <h3>Testing Connections</h3>
+  <p>Each courier card has a <strong>Test Connection</strong> button. Click it to verify your API credentials are valid. A <strong>Get Balance</strong> button shows your current account balance with the courier.</p>
+</section>
+
+<section id="orders">
+  <h2>Orders Management</h2>
+  <p>The <strong>ShipSync &gt; Orders</strong> page shows all WooCommerce orders with courier integration features:</p>
+  <ul>
+    <li><strong>Filter by status</strong> &mdash; Filter orders by WooCommerce status (pending, processing, completed, etc.).</li>
+    <li><strong>Search</strong> &mdash; Search by order number, customer name, or email.</li>
+    <li><strong>Ship to courier</strong> &mdash; Select an order and send it to any enabled courier service.</li>
+    <li><strong>Bulk actions</strong> &mdash; Send multiple orders to a courier at once from the WooCommerce orders list.</li>
+  </ul>
+  <h3>Order Meta Box</h3>
+  <p>On individual order edit screens, a <strong>Courier Shipment</strong> meta box appears in the sidebar. It shows:</p>
+  <ul>
+    <li>Current tracking code and consignment ID (if shipped).</li>
+    <li>Delivery status from the courier.</li>
+    <li>A <strong>Check Status</strong> button to refresh the delivery status.</li>
+    <li>A courier selector and <strong>Send to Courier</strong> button (if not yet shipped).</li>
+  </ul>
+</section>
+
+<section id="courier-orders">
+  <h2>Courier Orders</h2>
+  <p>The <strong>ShipSync &gt; Courier Orders</strong> page shows orders that have been sent to courier services. Filter by courier delivery status:</p>
+  <ul>
+    <li><strong>In Review</strong> &mdash; Order received by courier, pending pickup.</li>
+    <li><strong>Pending</strong> &mdash; Order is being processed by the courier.</li>
+    <li><strong>Hold</strong> &mdash; Delivery is on hold.</li>
+    <li><strong>Delivered</strong> &mdash; Successfully delivered to customer.</li>
+    <li><strong>Cancelled</strong> &mdash; Delivery was cancelled.</li>
+  </ul>
+</section>
+
+<section id="tracking">
+  <h2>Tracking Widget</h2>
+  <p>ShipSync provides a customer-facing tracking widget so buyers can check their delivery status.</p>
+
+  <h3>Shortcode</h3>
+  <pre>[shipsync_tracking]</pre>
+  <p>Place this shortcode on any page or post. Customers can enter their order ID or tracking number to view delivery status.</p>
+
+  <h3>Widget</h3>
+  <p>Go to <strong>Appearance &gt; Widgets</strong> and add the <strong>Order Card Widget</strong> to display recent orders in a card format. Configurable options:</p>
+  <ul>
+    <li>Title</li>
+    <li>Number of orders to display</li>
+    <li>Show/hide order status</li>
+    <li>Show/hide courier information</li>
+  </ul>
+
+  <h3>My Account</h3>
+  <p>Courier tracking information is automatically displayed on the WooCommerce <strong>My Account &gt; Order Details</strong> page when a courier is assigned to the order.</p>
+</section>
+
+<section id="webhooks">
+  <h2>Webhook Configuration</h2>
+  <p>Couriers can send real-time status updates to your site via webhooks.</p>
+
+  <h3>Webhook URL</h3>
+  <p>Provide this URL to your courier service:</p>
+  <pre>https://yoursite.com/wp-json/ocm/v1/webhook/{courier}</pre>
+  <p>Replace <code>{courier}</code> with: <code>steadfast</code>, <code>pathao</code>, or <code>redx</code>.</p>
+
+  <h3>Authentication</h3>
+  <p>For security, enable webhook authentication in <strong>Settings</strong>. Supported methods:</p>
+  <table>
+    <tr><th>Method</th><th>Header / Parameter</th></tr>
+    <tr><td>Header Token</td><td><code>X-Webhook-Token: {your-token}</code></td></tr>
+    <tr><td>API Token</td><td><code>X-API-Token: {your-token}</code></td></tr>
+    <tr><td>Bearer Token</td><td><code>Authorization: Bearer {your-token}</code></td></tr>
+    <tr><td>Query Parameter</td><td><code>?token={your-token}</code></td></tr>
+  </table>
+</section>
+
+<section id="settings">
+  <h2>Settings Reference</h2>
+  <table>
+    <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
+    <tr><td>Orders per page</td><td>20</td><td>Number of orders shown per page in admin.</td></tr>
+    <tr><td>Enable notifications</td><td>On</td><td>Send email notifications on status changes.</td></tr>
+    <tr><td>Show courier on order email</td><td>On</td><td>Include courier info in WooCommerce emails.</td></tr>
+    <tr><td>Webhook authentication</td><td>Off</td><td>Require token for incoming webhooks.</td></tr>
+    <tr><td>Webhook auth method</td><td>Header</td><td>How to check for the authentication token.</td></tr>
+    <tr><td>Webhook auth token</td><td>&mdash;</td><td>The secret token that couriers must send.</td></tr>
+    <tr><td>Enable courier logs</td><td>Off</td><td>Log courier API requests for debugging.</td></tr>
+    <tr><td>Enable webhook logs</td><td>Off</td><td>Log incoming webhook payloads.</td></tr>
+  </table>
+</section>
+
+<section id="faq">
+  <h2>FAQ / Troubleshooting</h2>
+
+  <h3>The plugin shows "WooCommerce required" notice</h3>
+  <p>ShipSync requires WooCommerce to be installed and activated. Install WooCommerce from <strong>Plugins &gt; Add New</strong>, then activate it.</p>
+
+  <h3>Courier API connection fails</h3>
+  <ul>
+    <li>Verify your API credentials are correct.</li>
+    <li>Check that your server can make outbound HTTPS requests (no firewall blocking).</li>
+    <li>Use the <strong>Test Connection</strong> button on the courier settings card.</li>
+    <li>Enable courier logs in Settings to see detailed API request/response data.</li>
+  </ul>
+
+  <h3>Webhooks are not updating order status</h3>
+  <ul>
+    <li>Verify your webhook URL is accessible from the internet (not localhost).</li>
+    <li>If authentication is enabled, ensure the courier is sending the correct token.</li>
+    <li>Enable webhook logs in Settings to inspect incoming payloads.</li>
+    <li>Check that WordPress REST API is not blocked by a security plugin.</li>
+  </ul>
+
+  <h3>Tracking widget shows no results</h3>
+  <ul>
+    <li>Ensure the order has been shipped to a courier (tracking code must exist).</li>
+    <li>Verify the tracking REST endpoint is accessible: <code>/wp-json/shipsync/v1/tracking/{code}</code>.</li>
+  </ul>
+
+  <h3>PHP warnings or errors after update</h3>
+  <ul>
+    <li>Ensure you are running PHP 7.4 or higher (8.1+ recommended).</li>
+    <li>Deactivate and reactivate the plugin to trigger any required database migrations.</li>
+    <li>Clear any object caching or transient caches.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>ShipSync v2.1.0 &mdash; Developed by Rakibul Yeasin</p>
+</footer>
+
+</div>
+</body>
+</html>

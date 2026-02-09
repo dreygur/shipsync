@@ -5,6 +5,7 @@ wp-config.php
 # Vendor dependencies
 /vendor/
 /node_modules/
+/app/node_modules/
 
 # Composer
 composer.lock

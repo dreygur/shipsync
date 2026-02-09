@@ -114,18 +114,53 @@ class ShipSync_Order_Service {
 
         $tracking_info = $this->get_order_tracking($order);
 
+        // Sum item quantities across all line items.
+        $item_quantity = 0;
+        foreach ($order->get_items() as $item) {
+            $item_quantity += $item->get_quantity();
+        }
+
+        // Get delivery charge from courier-specific meta.
+        $delivery_charge = null;
+        $courier_service = $tracking_info['tracking_data']['courier_service'] ?? null;
+        if ( 'steadfast' === $courier_service ) {
+            $delivery_charge = $order->get_meta( ShipSync_Meta_Keys::STEADFAST_DELIVERY_CHARGE );
+        } elseif ( 'pathao' === $courier_service ) {
+            $delivery_charge = $order->get_meta( ShipSync_Meta_Keys::PATHAO_DELIVERY_CHARGE );
+        } elseif ( 'redx' === $courier_service ) {
+            $delivery_charge = $order->get_meta( ShipSync_Meta_Keys::REDX_DELIVERY_CHARGE );
+        }
+
+        // Map courier service slug to human-readable name.
+        $courier_names = array(
+            'steadfast' => 'Steadfast',
+            'pathao'    => 'Pathao',
+            'redx'      => 'RedX',
+        );
+        $courier_name = isset( $courier_names[ $courier_service ] ) ? $courier_names[ $courier_service ] : null;
+
+        $date_created = $order->get_date_created();
+
         return array(
-            'id' => $order->get_id(),
-            'order_number' => $order->get_order_number(),
-            'customer_name' => $order->get_billing_first_name() . ' ' . $order->get_billing_last_name(),
-            'customer_phone' => $order->get_billing_phone(),
-            'customer_email' => $order->get_billing_email(),
-            'total' => $order->get_total(),
-            'status' => $order->get_status(),
-            'date' => $order->get_date_created(),
-            'tracking_code' => $tracking_info['tracking_data']['tracking_code'] ?? null,
-            'courier_service' => $tracking_info['tracking_data']['courier_service'] ?? null,
-            'delivery_status' => $tracking_info['status_data']['status'] ?? null
+            'id'               => $order->get_id(),
+            'order_number'     => $order->get_order_number(),
+            'customer_name'    => $order->get_billing_first_name() . ' ' . $order->get_billing_last_name(),
+            'customer_phone'   => $order->get_billing_phone(),
+            'customer_email'   => $order->get_billing_email(),
+            'customer_address' => $order->get_formatted_billing_address(),
+            'total'            => $order->get_total(),
+            'status'           => $order->get_status(),
+            'date'             => $date_created,
+            'date_formatted'   => $date_created ? $date_created->date( 'Y-m-d H:i:s' ) : null,
+            'item_quantity'    => $item_quantity,
+            'delivery_charge'  => $delivery_charge,
+            'consignment_id'   => $tracking_info['tracking_data']['consignment_id'] ?? null,
+            'tracking_code'    => $tracking_info['tracking_data']['tracking_code'] ?? null,
+            'courier_service'  => $courier_service,
+            'courier_name'     => $courier_name,
+            'delivery_status'  => $tracking_info['status_data']['status'] ?? null,
+            'edit_url'         => $order->get_edit_order_url(),
+            'currency_symbol'  => get_woocommerce_currency_symbol(),
         );
     }
 }
