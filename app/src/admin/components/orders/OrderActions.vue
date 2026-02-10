@@ -1,4 +1,6 @@
 <script setup>
+import { ClipboardIcon, ChatBubbleOvalLeftIcon, PencilSquareIcon } from '@heroicons/vue/24/outline'
+
 const props = defineProps({
   order: { type: Object, required: true },
 })
@@ -40,21 +42,27 @@ function editOrder() {
 </script>
 
 <template>
-  <div class="ss-flex ss-gap-1">
+  <div class="ss-flex ss-items-center ss-gap-0.5">
     <button
-      class="ss-px-2 ss-py-1 ss-text-xs ss-bg-gray-100 ss-border ss-border-gray-300 ss-rounded ss-cursor-pointer hover:ss-bg-gray-200"
-      title="Copy details"
+      class="ss-btn-ghost ss-p-1.5 ss-rounded-full hover:ss-text-gray-700"
+      data-tooltip="Copy details"
       @click="copyDetails"
-    >Copy</button>
+    >
+      <ClipboardIcon class="ss-w-4 ss-h-4" />
+    </button>
     <button
-      class="ss-px-2 ss-py-1 ss-text-xs ss-bg-green-50 ss-border ss-border-green-300 ss-rounded ss-cursor-pointer hover:ss-bg-green-100 ss-text-green-700"
-      title="Send via WhatsApp"
+      class="ss-btn-ghost ss-p-1.5 ss-rounded-full hover:ss-text-success-600 hover:ss-bg-success-50"
+      data-tooltip="WhatsApp"
       @click="openWhatsApp"
-    >WhatsApp</button>
+    >
+      <ChatBubbleOvalLeftIcon class="ss-w-4 ss-h-4" />
+    </button>
     <button
-      class="ss-px-2 ss-py-1 ss-text-xs ss-bg-blue-50 ss-border ss-border-blue-300 ss-rounded ss-cursor-pointer hover:ss-bg-blue-100 ss-text-blue-700"
-      title="Edit order"
+      class="ss-btn-ghost ss-p-1.5 ss-rounded-full hover:ss-text-brand-600 hover:ss-bg-brand-50"
+      data-tooltip="Edit order"
       @click="editOrder"
-    >Edit</button>
+    >
+      <PencilSquareIcon class="ss-w-4 ss-h-4" />
+    </button>
   </div>
 </template>

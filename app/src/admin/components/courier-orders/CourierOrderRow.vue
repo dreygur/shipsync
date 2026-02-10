@@ -13,31 +13,33 @@ const courierNames = {
 </script>
 
 <template>
-  <tr class="ss-border-b ss-border-gray-100 hover:ss-bg-gray-50">
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm ss-font-medium">#{{ order.order_number }}</td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm">
+  <tr>
+    <td class="ss-font-semibold ss-text-gray-900">#{{ order.order_number }}</td>
+    <td>
       {{ courierNames[order.courier_service] || order.courier_service }}
     </td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm ss-font-mono ss-text-xs">
-      {{ order.consignment_id || '--' }}
+    <td>
+      <code v-if="order.consignment_id" class="ss-text-xs ss-font-mono ss-bg-gray-100 ss-px-1.5 ss-py-0.5 ss-rounded ss-text-gray-700">{{ order.consignment_id }}</code>
+      <span v-else class="ss-text-gray-300 ss-text-xs">--</span>
     </td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm ss-font-mono ss-text-xs">
-      {{ order.tracking_code || '--' }}
+    <td>
+      <code v-if="order.tracking_code" class="ss-text-xs ss-font-mono ss-bg-gray-100 ss-px-1.5 ss-py-0.5 ss-rounded ss-text-gray-700">{{ order.tracking_code }}</code>
+      <span v-else class="ss-text-gray-300 ss-text-xs">--</span>
     </td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm">
-      <div>{{ order.customer_name }}</div>
-      <div class="ss-text-xs ss-text-gray-500">{{ order.customer_phone }}</div>
+    <td>
+      <div class="ss-font-medium ss-text-gray-900">{{ order.customer_name }}</div>
+      <div class="ss-text-xs ss-text-gray-500 ss-mt-0.5">{{ order.customer_phone }}</div>
     </td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm ss-text-right">
+    <td class="ss-text-right ss-font-medium ss-text-gray-900">
       &#2547;{{ order.cod_amount }}
     </td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm ss-text-right">
+    <td class="ss-text-right">
       {{ order.delivery_charge !== null ? `&#2547;${order.delivery_charge}` : '--' }}
     </td>
-    <td class="ss-px-3 ss-py-2.5">
+    <td>
       <StatusBadge :status="order.delivery_status" type="courier" />
     </td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-xs ss-text-gray-500">
+    <td class="ss-text-xs ss-text-gray-500">
       {{ order.created_at }}
     </td>
   </tr>

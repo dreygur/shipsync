@@ -11,45 +11,45 @@ const emit = defineEmits(['statusChange', 'copy', 'whatsapp'])
 </script>
 
 <template>
-  <tr class="ss-border-b ss-border-gray-100 hover:ss-bg-gray-50">
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm">
+  <tr>
+    <td>
       <a
         :href="order.edit_url"
         target="_blank"
-        class="ss-text-blue-600 ss-font-medium ss-no-underline hover:ss-underline"
+        class="ss-text-brand-600 ss-font-semibold ss-no-underline hover:ss-text-brand-700 hover:ss-underline"
       >#{{ order.order_number }}</a>
     </td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm">
-      <div>{{ order.customer_name }}</div>
-      <div class="ss-text-xs ss-text-gray-500">{{ order.customer_phone }}</div>
+    <td>
+      <div class="ss-font-medium ss-text-gray-900">{{ order.customer_name }}</div>
+      <div class="ss-text-xs ss-text-gray-500 ss-mt-0.5">{{ order.customer_phone }}</div>
     </td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm ss-text-right">
+    <td class="ss-text-right ss-font-medium ss-text-gray-900">
       {{ order.currency_symbol }}{{ order.total }}
     </td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm ss-text-center">
+    <td class="ss-text-center">
       {{ order.item_quantity }}
     </td>
-    <td class="ss-px-3 ss-py-2.5">
+    <td>
       <OrderStatusSelect
         :status="order.status"
         @change="emit('statusChange', order.id, $event)"
       />
     </td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-sm">
+    <td>
       <template v-if="order.courier_name">
-        <div>{{ order.courier_name }}</div>
-        <div v-if="order.tracking_code" class="ss-text-xs ss-text-gray-500">{{ order.tracking_code }}</div>
+        <div class="ss-text-sm ss-text-gray-900">{{ order.courier_name }}</div>
+        <div v-if="order.tracking_code" class="ss-text-xs ss-text-gray-500 ss-font-mono ss-mt-0.5">{{ order.tracking_code }}</div>
       </template>
-      <span v-else class="ss-text-gray-400 ss-text-xs">--</span>
+      <span v-else class="ss-text-gray-300 ss-text-xs">--</span>
     </td>
-    <td class="ss-px-3 ss-py-2.5">
+    <td>
       <StatusBadge v-if="order.delivery_status" :status="order.delivery_status" type="courier" />
-      <span v-else class="ss-text-gray-400 ss-text-xs">--</span>
+      <span v-else class="ss-text-gray-300 ss-text-xs">--</span>
     </td>
-    <td class="ss-px-3 ss-py-2.5 ss-text-xs ss-text-gray-500">
+    <td class="ss-text-xs ss-text-gray-500">
       {{ order.date_formatted }}
     </td>
-    <td class="ss-px-3 ss-py-2.5">
+    <td>
       <OrderActions
         :order="order"
         @copy="emit('copy')"

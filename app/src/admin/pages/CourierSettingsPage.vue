@@ -4,6 +4,7 @@ import { useCouriersStore } from '@/stores/couriers'
 import { useSettingsStore } from '@/stores/settings'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import CourierCard from '@/components/couriers/CourierCard.vue'
+import { Cog6ToothIcon } from '@heroicons/vue/24/outline'
 
 const couriersStore = useCouriersStore()
 const settingsStore = useSettingsStore()
@@ -37,10 +38,15 @@ function onSaved() {
 
 <template>
   <div>
+    <div class="ss-mb-6">
+      <h2 class="ss-text-lg ss-font-semibold ss-text-gray-900 ss-m-0">Courier Integration</h2>
+      <p class="ss-text-sm ss-text-gray-500 ss-mt-1">Configure your courier service API keys and settings.</p>
+    </div>
+
     <LoadingSpinner v-if="couriersStore.loading" />
 
     <template v-else>
-      <div v-if="couriersStore.couriers.length">
+      <div v-if="couriersStore.couriers.length" class="ss-space-y-4">
         <CourierCard
           v-for="courier in couriersStore.couriers"
           :key="courier.id"
@@ -50,9 +56,10 @@ function onSaved() {
           @saved="onSaved"
         />
       </div>
-      <div v-else class="ss-bg-white ss-rounded-lg ss-border ss-border-gray-200 ss-p-8 ss-text-center ss-text-gray-500">
-        <p class="ss-text-lg ss-mb-2">No couriers configured</p>
-        <p class="ss-text-sm">Courier services will appear here once configured.</p>
+      <div v-else class="ss-card ss-p-12 ss-text-center">
+        <Cog6ToothIcon class="ss-w-12 ss-h-12 ss-text-gray-300 ss-mx-auto ss-mb-3" />
+        <p class="ss-text-lg ss-font-medium ss-text-gray-600 ss-mb-1">No couriers configured</p>
+        <p class="ss-text-sm ss-text-gray-400">Courier services will appear here once configured.</p>
       </div>
     </template>
   </div>

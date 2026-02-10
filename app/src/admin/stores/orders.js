@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import apiFetch from '@wordpress/api-fetch'
+import { addQueryArgs } from '@wordpress/url'
 import { ordersApi } from '@/api/client'
 import { logError } from '@/utils/logger'
 
@@ -31,16 +33,12 @@ export const useOrdersStore = defineStore('orders', () => {
   async function fetchOrders() {
     loading.value = true
     try {
-      const response = await fetch(
-        `${window.shipsyncAdmin.restUrl}shipsync/v1/orders?${new URLSearchParams(queryParams.value)}`,
-        {
-          headers: {
-            'X-WP-Nonce': window.shipsyncAdmin.nonce,
-          },
-        }
-      )
+      const response = await apiFetch({
+        path: addQueryArgs('/shipsync/v1/orders', queryParams.value),
+        parse: false,
+      })
       const data = await response.json()
-      orders.value = data
+      orders.value = Array.isArray(data) ? data.filter(Boolean) : []
       totalItems.value = parseInt(response.headers.get('X-WP-Total') || '0', 10)
       totalPages.value = parseInt(response.headers.get('X-WP-TotalPages') || '0', 10)
     } catch (error) {

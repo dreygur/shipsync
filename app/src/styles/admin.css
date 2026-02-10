@@ -1,3 +1,136 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* === Base layer === */
+@layer base {
+  .shipsync-wrap {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+  }
+
+  .shipsync-wrap *,
+  .shipsync-wrap *::before,
+  .shipsync-wrap *::after {
+    box-sizing: border-box;
+  }
+}
+
+/* === Component layer === */
+@layer components {
+  /* Card */
+  .ss-card {
+    @apply ss-bg-white ss-rounded-card ss-shadow-card ss-border ss-border-gray-100 ss-transition-shadow ss-duration-200;
+  }
+  .ss-card:hover {
+    @apply ss-shadow-card-hover;
+  }
+
+  /* Buttons */
+  .ss-btn {
+    @apply ss-inline-flex ss-items-center ss-justify-center ss-gap-1.5 ss-px-4 ss-py-2 ss-text-sm ss-font-medium ss-rounded-btn ss-cursor-pointer ss-transition-all ss-duration-150 ss-border-0 disabled:ss-opacity-50 disabled:ss-cursor-not-allowed;
+  }
+  .ss-btn-primary {
+    @apply ss-btn ss-bg-brand-500 ss-text-white hover:ss-bg-brand-600 active:ss-bg-brand-700;
+  }
+  .ss-btn-secondary {
+    @apply ss-btn ss-bg-white ss-text-gray-700 ss-border ss-border-gray-300 hover:ss-bg-gray-50 active:ss-bg-gray-100;
+  }
+  .ss-btn-ghost {
+    @apply ss-btn ss-bg-transparent ss-text-gray-500 hover:ss-bg-gray-100 hover:ss-text-gray-700 active:ss-bg-gray-200;
+  }
+
+  /* Inputs */
+  .ss-input {
+    @apply ss-w-full ss-px-3 ss-py-2 ss-border ss-border-gray-300 ss-rounded-btn ss-text-sm ss-bg-white ss-transition-colors ss-duration-150 focus:ss-outline-none focus:ss-ring-2 focus:ss-ring-brand-500/20 focus:ss-border-brand-500;
+  }
+
+  /* Table */
+  .ss-table {
+    @apply ss-w-full ss-text-left ss-text-sm;
+  }
+  .ss-table thead th {
+    @apply ss-px-4 ss-py-3 ss-text-xs ss-font-semibold ss-text-gray-500 ss-uppercase ss-tracking-wider ss-bg-gray-50/60 ss-border-b ss-border-gray-200 ss-sticky ss-top-0;
+  }
+  .ss-table tbody tr {
+    @apply ss-border-b ss-border-gray-50 ss-transition-colors ss-duration-100;
+  }
+  .ss-table tbody tr:hover {
+    @apply ss-bg-brand-50/40;
+  }
+  .ss-table tbody td {
+    @apply ss-px-4 ss-py-3;
+  }
+}
+
+/* === Page transitions === */
+.page-enter-active {
+  transition: all 0.25s ease-out;
+}
+.page-leave-active {
+  transition: all 0.15s ease-in;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.page-leave-to {
+  opacity: 0;
+}
+
+/* === Stagger entrance animation === */
+@keyframes slideUp {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.ss-stagger > * {
+  opacity: 0;
+  animation: slideUp 0.35s ease-out forwards;
+}
+.ss-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.ss-stagger > *:nth-child(2) { animation-delay: 50ms; }
+.ss-stagger > *:nth-child(3) { animation-delay: 100ms; }
+.ss-stagger > *:nth-child(4) { animation-delay: 150ms; }
+.ss-stagger > *:nth-child(5) { animation-delay: 200ms; }
+.ss-stagger > *:nth-child(6) { animation-delay: 250ms; }
+
+/* === Tooltip (attribute-based) === */
+[data-tooltip] {
+  position: relative;
+}
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #fff;
+  background: #1f2937;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 50;
+}
+[data-tooltip]:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* === Skeleton pulse === */
+.ss-skeleton {
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+@keyframes skeleton-pulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

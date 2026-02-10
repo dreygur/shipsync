@@ -145,7 +145,10 @@ class ShipSync_Orders_Controller extends ShipSync_Base_Controller {
 
 		$data = array();
 		foreach ( $orders as $order ) {
-			$data[] = $order_service->format_order_for_display( $order );
+			$formatted = $order_service->format_order_for_display( $order );
+			if ( $formatted ) {
+				$data[] = $formatted;
+			}
 		}
 
 		$response = rest_ensure_response( $data );

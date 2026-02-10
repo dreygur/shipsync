@@ -5,9 +5,17 @@ import StatsCard from '@/components/StatsCard.vue'
 import SearchBar from '@/components/SearchBar.vue'
 import StatusTabs from '@/components/StatusTabs.vue'
 import Pagination from '@/components/Pagination.vue'
-import LoadingSpinner from '@/components/LoadingSpinner.vue'
+import TableSkeleton from '@/components/TableSkeleton.vue'
 import OrderRow from '@/components/orders/OrderRow.vue'
 import CourierSelectModal from '@/components/orders/CourierSelectModal.vue'
+import {
+  InboxIcon,
+  ClipboardDocumentListIcon,
+  ClockIcon,
+  ArrowPathIcon,
+  CheckCircleIcon,
+  XCircleIcon,
+} from '@heroicons/vue/24/outline'
 
 const store = useOrdersStore()
 const notify = inject('notify')
@@ -27,11 +35,11 @@ const statusTabs = computed(() => [
 ])
 
 const statsCards = computed(() => [
-  { label: 'Total', value: store.stats.total, color: '#2271b1' },
-  { label: 'Pending', value: store.stats.pending, color: '#dba617' },
-  { label: 'Processing', value: store.stats.processing, color: '#2271b1' },
-  { label: 'Delivered', value: store.stats.delivered, color: '#00a32a' },
-  { label: 'Cancelled', value: store.stats.cancelled, color: '#646970' },
+  { label: 'Total', value: store.stats.total, icon: ClipboardDocumentListIcon, iconBgClass: 'ss-bg-brand-100 ss-text-brand-600' },
+  { label: 'Pending', value: store.stats.pending, icon: ClockIcon, iconBgClass: 'ss-bg-warning-100 ss-text-warning-600' },
+  { label: 'Processing', value: store.stats.processing, icon: ArrowPathIcon, iconBgClass: 'ss-bg-brand-100 ss-text-brand-600' },
+  { label: 'Delivered', value: store.stats.delivered, icon: CheckCircleIcon, iconBgClass: 'ss-bg-success-100 ss-text-success-600' },
+  { label: 'Cancelled', value: store.stats.cancelled, icon: XCircleIcon, iconBgClass: 'ss-bg-gray-100 ss-text-gray-500' },
 ])
 
 onMounted(() => {
@@ -84,18 +92,19 @@ function onCopy() {
 <template>
   <div>
     <!-- Stats Cards -->
-    <div class="ss-flex ss-flex-wrap ss-gap-3 ss-mb-6">
+    <div class="ss-flex ss-flex-wrap ss-gap-3 ss-mb-6 ss-stagger">
       <StatsCard
         v-for="card in statsCards"
         :key="card.label"
         :label="card.label"
         :value="card.value"
-        :color="card.color"
+        :icon="card.icon"
+        :icon-bg-class="card.iconBgClass"
       />
     </div>
 
     <!-- Filters & Table -->
-    <div class="ss-bg-white ss-rounded-lg ss-border ss-border-gray-200 ss-p-4">
+    <div class="ss-card ss-p-5">
       <div class="ss-flex ss-items-start ss-justify-between ss-gap-4 ss-mb-4 ss-flex-wrap">
         <StatusTabs
           :tabs="statusTabs"
@@ -111,21 +120,21 @@ function onCopy() {
         </div>
       </div>
 
-      <LoadingSpinner v-if="store.loading" />
+      <TableSkeleton v-if="store.loading" :columns="9" :rows="5" />
 
-      <div v-else-if="store.orders.length" class="ss-overflow-x-auto">
-        <table class="ss-w-full ss-text-left">
+      <div v-else-if="store.orders.length" class="ss-overflow-x-auto ss--mx-5">
+        <table class="ss-table">
           <thead>
-            <tr class="ss-border-b ss-border-gray-200">
-              <th class="ss-px-3 ss-py-2 ss-text-xs ss-font-semibold ss-text-gray-500 ss-uppercase">Order</th>
-              <th class="ss-px-3 ss-py-2 ss-text-xs ss-font-semibold ss-text-gray-500 ss-uppercase">Customer</th>
-              <th class="ss-px-3 ss-py-2 ss-text-xs ss-font-semibold ss-text-gray-500 ss-uppercase ss-text-right">Total</th>
-              <th class="ss-px-3 ss-py-2 ss-text-xs ss-font-semibold ss-text-gray-500 ss-uppercase ss-text-center">Qty</th>
-              <th class="ss-px-3 ss-py-2 ss-text-xs ss-font-semibold ss-text-gray-500 ss-uppercase">Status</th>
-              <th class="ss-px-3 ss-py-2 ss-text-xs ss-font-semibold ss-text-gray-500 ss-uppercase">Courier</th>
-              <th class="ss-px-3 ss-py-2 ss-text-xs ss-font-semibold ss-text-gray-500 ss-uppercase">Delivery</th>
-              <th class="ss-px-3 ss-py-2 ss-text-xs ss-font-semibold ss-text-gray-500 ss-uppercase">Date</th>
-              <th class="ss-px-3 ss-py-2 ss-text-xs ss-font-semibold ss-text-gray-500 ss-uppercase">Actions</th>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th class="ss-text-right">Total</th>
+              <th class="ss-text-center">Qty</th>
+              <th>Status</th>
+              <th>Courier</th>
+              <th>Delivery</th>
+              <th>Date</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -139,19 +148,22 @@ function onCopy() {
           </tbody>
         </table>
 
-        <Pagination
-          :current-page="store.currentPage"
-          :total-pages="store.totalPages"
-          :per-page="store.perPage"
-          :total-items="store.totalItems"
-          @update:current-page="store.setPage"
-          @update:per-page="store.setPerPage"
-        />
+        <div class="ss-px-5">
+          <Pagination
+            :current-page="store.currentPage"
+            :total-pages="store.totalPages"
+            :per-page="store.perPage"
+            :total-items="store.totalItems"
+            @update:current-page="store.setPage"
+            @update:per-page="store.setPerPage"
+          />
+        </div>
       </div>
 
-      <div v-else class="ss-text-center ss-py-12 ss-text-gray-500">
-        <p class="ss-text-lg ss-mb-2">No orders found</p>
-        <p class="ss-text-sm">Try adjusting your filters or search query.</p>
+      <div v-else class="ss-text-center ss-py-16">
+        <InboxIcon class="ss-w-12 ss-h-12 ss-text-gray-300 ss-mx-auto ss-mb-3" />
+        <p class="ss-text-lg ss-font-medium ss-text-gray-600 ss-mb-1">No orders found</p>
+        <p class="ss-text-sm ss-text-gray-400">Try adjusting your filters or search query.</p>
       </div>
     </div>
 

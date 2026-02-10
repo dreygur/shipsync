@@ -18,7 +18,7 @@ const statuses = [
 <template>
   <select
     :value="status"
-    class="ss-text-xs ss-border ss-border-gray-300 ss-rounded ss-px-1.5 ss-py-1 ss-bg-white ss-cursor-pointer focus:ss-outline-none focus:ss-ring-1 focus:ss-ring-blue-500"
+    class="ss-input ss-w-auto ss-py-1 ss-px-2 ss-text-xs ss-cursor-pointer"
     @change="emit('change', $event.target.value)"
   >
     <option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option>

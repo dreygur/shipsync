@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import apiFetch from '@wordpress/api-fetch'
+import { addQueryArgs } from '@wordpress/url'
 import { logError } from '@/utils/logger'
 
 export const useCourierOrdersStore = defineStore('courierOrders', () => {
@@ -30,16 +32,11 @@ export const useCourierOrdersStore = defineStore('courierOrders', () => {
   async function fetchOrders() {
     loading.value = true
     try {
-      const response = await fetch(
-        `${window.shipsyncAdmin.restUrl}shipsync/v1/courier-orders?${new URLSearchParams(queryParams.value)}`,
-        {
-          headers: {
-            'X-WP-Nonce': window.shipsyncAdmin.nonce,
-          },
-        }
-      )
-      const data = await response.json()
-      orders.value = data
+      const response = await apiFetch({
+        path: addQueryArgs('/shipsync/v1/courier-orders', queryParams.value),
+        parse: false,
+      })
+      orders.value = await response.json()
       totalItems.value = parseInt(response.headers.get('X-WP-Total') || '0', 10)
       totalPages.value = parseInt(response.headers.get('X-WP-TotalPages') || '0', 10)
     } catch (error) {
@@ -51,15 +48,10 @@ export const useCourierOrdersStore = defineStore('courierOrders', () => {
 
   async function fetchStats() {
     try {
-      const response = await fetch(
-        `${window.shipsyncAdmin.restUrl}shipsync/v1/courier-orders/stats`,
-        {
-          headers: {
-            'X-WP-Nonce': window.shipsyncAdmin.nonce,
-          },
-        }
-      )
-      stats.value = await response.json()
+      const data = await apiFetch({
+        path: '/shipsync/v1/courier-orders/stats',
+      })
+      stats.value = data
     } catch (error) {
       logError('Failed to fetch courier orders stats:', error)
     }

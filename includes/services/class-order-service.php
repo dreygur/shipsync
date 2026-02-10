@@ -160,7 +160,7 @@ class ShipSync_Order_Service {
             'courier_name'     => $courier_name,
             'delivery_status'  => $tracking_info['status_data']['status'] ?? null,
             'edit_url'         => $order->get_edit_order_url(),
-            'currency_symbol'  => get_woocommerce_currency_symbol(),
+            'currency_symbol'  => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ),
         );
     }
 }

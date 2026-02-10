@@ -7,37 +7,44 @@ const props = defineProps({
 })
 
 const orderColors = {
-  'pending': { bg: '#fef3c7', text: '#92400e', label: 'Pending' },
-  'processing': { bg: '#dbeafe', text: '#1e40af', label: 'Processing' },
-  'on-hold': { bg: '#fee2e2', text: '#991b1b', label: 'On Hold' },
-  'completed': { bg: '#dcfce7', text: '#166534', label: 'Completed' },
-  'cancelled': { bg: '#f3f4f6', text: '#374151', label: 'Cancelled' },
-  'refunded': { bg: '#f3f4f6', text: '#6b7280', label: 'Refunded' },
-  'failed': { bg: '#fee2e2', text: '#991b1b', label: 'Failed' },
-  'out-shipping': { bg: '#dbeafe', text: '#1e40af', label: 'Out for Shipping' },
+  'pending': { bg: 'ss-bg-warning-100', text: 'ss-text-warning-700', dot: 'ss-bg-warning-500', label: 'Pending' },
+  'processing': { bg: 'ss-bg-brand-100', text: 'ss-text-brand-700', dot: 'ss-bg-brand-500', label: 'Processing' },
+  'on-hold': { bg: 'ss-bg-danger-100', text: 'ss-text-danger-700', dot: 'ss-bg-danger-500', label: 'On Hold' },
+  'completed': { bg: 'ss-bg-success-100', text: 'ss-text-success-700', dot: 'ss-bg-success-500', label: 'Completed' },
+  'cancelled': { bg: 'ss-bg-gray-100', text: 'ss-text-gray-600', dot: 'ss-bg-gray-400', label: 'Cancelled' },
+  'refunded': { bg: 'ss-bg-gray-100', text: 'ss-text-gray-500', dot: 'ss-bg-gray-400', label: 'Refunded' },
+  'failed': { bg: 'ss-bg-danger-100', text: 'ss-text-danger-700', dot: 'ss-bg-danger-500', label: 'Failed' },
+  'out-shipping': { bg: 'ss-bg-brand-100', text: 'ss-text-brand-700', dot: 'ss-bg-brand-500', label: 'Out for Shipping' },
 }
 
 const courierColors = {
-  'in_review': { bg: '#dbeafe', text: '#1e40af', label: 'In Review' },
-  'pending': { bg: '#fef3c7', text: '#92400e', label: 'Pending' },
-  'hold': { bg: '#fee2e2', text: '#991b1b', label: 'On Hold' },
-  'delivered': { bg: '#dcfce7', text: '#166534', label: 'Delivered' },
-  'delivered_approval_pending': { bg: '#dbeafe', text: '#1e40af', label: 'Delivered (Pending)' },
-  'cancelled': { bg: '#f3f4f6', text: '#374151', label: 'Cancelled' },
-  'cancelled_approval_pending': { bg: '#f3f4f6', text: '#6b7280', label: 'Cancelled (Pending)' },
-  'partial_delivered': { bg: '#fff7ed', text: '#9a3412', label: 'Partially Delivered' },
-  'partial_delivered_approval_pending': { bg: '#fef3c7', text: '#92400e', label: 'Partial (Pending)' },
+  'in_review': { bg: 'ss-bg-brand-100', text: 'ss-text-brand-700', dot: 'ss-bg-brand-500', label: 'In Review' },
+  'pending': { bg: 'ss-bg-warning-100', text: 'ss-text-warning-700', dot: 'ss-bg-warning-500', label: 'Pending' },
+  'hold': { bg: 'ss-bg-danger-100', text: 'ss-text-danger-700', dot: 'ss-bg-danger-500', label: 'On Hold' },
+  'delivered': { bg: 'ss-bg-success-100', text: 'ss-text-success-700', dot: 'ss-bg-success-500', label: 'Delivered' },
+  'delivered_approval_pending': { bg: 'ss-bg-brand-100', text: 'ss-text-brand-700', dot: 'ss-bg-brand-500', label: 'Delivered (Pending)' },
+  'cancelled': { bg: 'ss-bg-gray-100', text: 'ss-text-gray-600', dot: 'ss-bg-gray-400', label: 'Cancelled' },
+  'cancelled_approval_pending': { bg: 'ss-bg-gray-100', text: 'ss-text-gray-500', dot: 'ss-bg-gray-400', label: 'Cancelled (Pending)' },
+  'partial_delivered': { bg: 'ss-bg-warning-100', text: 'ss-text-warning-700', dot: 'ss-bg-warning-500', label: 'Partially Delivered' },
+  'partial_delivered_approval_pending': { bg: 'ss-bg-warning-100', text: 'ss-text-warning-700', dot: 'ss-bg-warning-500', label: 'Partial (Pending)' },
 }
+
+const defaultBadge = { bg: 'ss-bg-gray-100', text: 'ss-text-gray-600', dot: 'ss-bg-gray-400' }
 
 const badge = computed(() => {
   const map = props.type === 'courier' ? courierColors : orderColors
-  return map[props.status] || { bg: '#f3f4f6', text: '#374151', label: props.status.replace(/[_-]/g, ' ') }
+  const found = map[props.status]
+  if (found) return found
+  return { ...defaultBadge, label: props.status.replace(/[_-]/g, ' ') }
 })
 </script>
 
 <template>
   <span
-    class="ss-inline-block ss-px-2 ss-py-0.5 ss-rounded ss-text-xs ss-font-medium ss-whitespace-nowrap ss-capitalize"
-    :style="{ backgroundColor: badge.bg, color: badge.text }"
-  >{{ badge.label }}</span>
+    class="ss-inline-flex ss-items-center ss-gap-1.5 ss-px-2.5 ss-py-0.5 ss-rounded-badge ss-text-xs ss-font-medium ss-whitespace-nowrap ss-capitalize"
+    :class="[badge.bg, badge.text]"
+  >
+    <span class="ss-w-1.5 ss-h-1.5 ss-rounded-full ss-flex-shrink-0" :class="badge.dot"></span>
+    {{ badge.label }}
+  </span>
 </template>

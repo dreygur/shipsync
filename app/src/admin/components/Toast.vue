@@ -1,5 +1,11 @@
 <script setup>
 import { watch } from 'vue'
+import {
+  CheckCircleIcon,
+  ExclamationTriangleIcon,
+  InformationCircleIcon,
+  XMarkIcon,
+} from '@heroicons/vue/24/outline'
 
 const props = defineProps({
   message: { type: String, default: '' },
@@ -16,10 +22,25 @@ watch(() => props.visible, (val) => {
   }
 })
 
-const typeStyles = {
-  success: 'ss-bg-green-50 ss-border-green-400 ss-text-green-800',
-  error: 'ss-bg-red-50 ss-border-red-400 ss-text-red-800',
-  info: 'ss-bg-blue-50 ss-border-blue-400 ss-text-blue-800',
+const typeConfig = {
+  success: {
+    border: 'ss-border-l-success-500',
+    bg: 'ss-bg-success-50',
+    text: 'ss-text-success-700',
+    icon: CheckCircleIcon,
+  },
+  error: {
+    border: 'ss-border-l-danger-500',
+    bg: 'ss-bg-danger-50',
+    text: 'ss-text-danger-700',
+    icon: ExclamationTriangleIcon,
+  },
+  info: {
+    border: 'ss-border-l-brand-500',
+    bg: 'ss-bg-brand-50',
+    text: 'ss-text-brand-700',
+    icon: InformationCircleIcon,
+  },
 }
 </script>
 
@@ -27,15 +48,22 @@ const typeStyles = {
   <Transition name="toast">
     <div
       v-if="visible"
-      class="ss-fixed ss-top-8 ss-right-8 ss-z-[100001] ss-max-w-sm ss-w-full ss-px-4 ss-py-3 ss-rounded ss-border ss-shadow-lg ss-text-sm"
-      :class="typeStyles[type] || typeStyles.info"
+      class="ss-fixed ss-top-8 ss-right-8 ss-z-[100001] ss-max-w-sm ss-w-full ss-rounded-btn ss-shadow-elevated ss-border-l-4 ss-overflow-hidden"
+      :class="[typeConfig[type]?.bg || typeConfig.info.bg, typeConfig[type]?.border || typeConfig.info.border]"
     >
-      <div class="ss-flex ss-items-center ss-justify-between">
-        <span>{{ message }}</span>
+      <div class="ss-flex ss-items-start ss-gap-3 ss-px-4 ss-py-3">
+        <component
+          :is="typeConfig[type]?.icon || typeConfig.info.icon"
+          class="ss-w-5 ss-h-5 ss-flex-shrink-0 ss-mt-0.5"
+          :class="typeConfig[type]?.text || typeConfig.info.text"
+        />
+        <span class="ss-text-sm ss-text-gray-800 ss-flex-1">{{ message }}</span>
         <button
-          class="ss-ml-3 ss-text-current ss-opacity-60 hover:ss-opacity-100 ss-cursor-pointer ss-bg-transparent ss-border-0 ss-text-lg ss-leading-none"
+          class="ss-p-0.5 ss-rounded-full ss-text-gray-400 hover:ss-text-gray-600 hover:ss-bg-black/5 ss-cursor-pointer ss-bg-transparent ss-border-0 ss-transition-colors ss-flex-shrink-0"
           @click="emit('close')"
-        >&times;</button>
+        >
+          <XMarkIcon class="ss-w-4 ss-h-4" />
+        </button>
       </div>
     </div>
   </Transition>

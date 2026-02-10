@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import BaseModal from '@/components/BaseModal.vue'
+import { TruckIcon } from '@heroicons/vue/24/outline'
 
 defineProps({
   visible: { type: Boolean, default: false },
@@ -28,26 +29,26 @@ function onSelect() {
       <label
         v-for="courier in couriers"
         :key="courier.id"
-        class="ss-flex ss-items-center ss-gap-3 ss-p-3 ss-border ss-rounded ss-cursor-pointer hover:ss-bg-gray-50"
-        :class="selectedCourier === courier.id ? 'ss-border-blue-500 ss-bg-blue-50' : 'ss-border-gray-200'"
+        class="ss-flex ss-items-center ss-gap-3 ss-p-3 ss-border ss-rounded-btn ss-cursor-pointer ss-transition-all ss-duration-150"
+        :class="selectedCourier === courier.id
+          ? 'ss-border-brand-500 ss-bg-brand-50 ss-ring-2 ss-ring-brand-500/20'
+          : 'ss-border-gray-200 hover:ss-bg-gray-50'"
       >
         <input
           v-model="selectedCourier"
           type="radio"
           :value="courier.id"
           name="courier-select"
-          class="ss-accent-blue-500"
+          class="ss-accent-brand-500"
         />
-        <span class="ss-text-sm ss-font-medium">{{ courier.name }}</span>
+        <TruckIcon class="ss-w-5 ss-h-5 ss-text-gray-400" />
+        <span class="ss-text-sm ss-font-medium ss-text-gray-900">{{ courier.name }}</span>
       </label>
     </div>
     <div class="ss-flex ss-justify-end ss-gap-2">
+      <button class="ss-btn-secondary" @click="emit('close')">Cancel</button>
       <button
-        class="ss-px-4 ss-py-2 ss-text-sm ss-border ss-border-gray-300 ss-rounded ss-bg-white ss-cursor-pointer hover:ss-bg-gray-50"
-        @click="emit('close')"
-      >Cancel</button>
-      <button
-        class="ss-px-4 ss-py-2 ss-text-sm ss-bg-blue-500 ss-text-white ss-rounded ss-border-0 ss-cursor-pointer hover:ss-bg-blue-600 disabled:ss-opacity-50 disabled:ss-cursor-not-allowed"
+        class="ss-btn-primary"
         :disabled="!selectedCourier"
         @click="onSelect"
       >Send to Courier</button>

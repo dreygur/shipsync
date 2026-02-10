@@ -3,6 +3,11 @@ import { onMounted, ref, inject } from 'vue'
 import { useSettingsStore } from '@/stores/settings'
 import { useCouriersStore } from '@/stores/couriers'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
+import {
+  Cog6ToothIcon,
+  LinkIcon,
+  DocumentTextIcon,
+} from '@heroicons/vue/24/outline'
 
 const settingsStore = useSettingsStore()
 const couriersStore = useCouriersStore()
@@ -51,8 +56,11 @@ async function save() {
 
     <template v-else>
       <!-- General Settings -->
-      <div class="ss-bg-white ss-rounded-lg ss-border ss-border-gray-200 ss-p-5 ss-mb-4">
-        <h3 class="ss-text-base ss-font-semibold ss-text-gray-900 ss-mb-4">General Settings</h3>
+      <div class="ss-card ss-p-5 ss-mb-4">
+        <div class="ss-flex ss-items-center ss-gap-2 ss-mb-4">
+          <Cog6ToothIcon class="ss-w-5 ss-h-5 ss-text-gray-400" />
+          <h3 class="ss-text-base ss-font-semibold ss-text-gray-900 ss-m-0">General Settings</h3>
+        </div>
         <div class="ss-space-y-4">
           <div>
             <label class="ss-block ss-text-sm ss-font-medium ss-text-gray-700 ss-mb-1">Orders per page</label>
@@ -61,7 +69,7 @@ async function save() {
               type="number"
               min="5"
               max="100"
-              class="ss-w-24 ss-px-3 ss-py-2 ss-border ss-border-gray-300 ss-rounded ss-text-sm ss-bg-white focus:ss-outline-none focus:ss-ring-1 focus:ss-ring-blue-500"
+              class="ss-input ss-w-24"
             />
           </div>
 
@@ -69,7 +77,7 @@ async function save() {
             <label class="ss-block ss-text-sm ss-font-medium ss-text-gray-700 ss-mb-1">Default courier</label>
             <select
               v-model="general.default_courier"
-              class="ss-w-full ss-max-w-xs ss-px-3 ss-py-2 ss-border ss-border-gray-300 ss-rounded ss-text-sm ss-bg-white focus:ss-outline-none focus:ss-ring-1 focus:ss-ring-blue-500"
+              class="ss-input ss-max-w-xs"
             >
               <option value="">None (ask each time)</option>
               <option
@@ -80,24 +88,27 @@ async function save() {
             </select>
           </div>
 
-          <label class="ss-flex ss-items-center ss-gap-2 ss-cursor-pointer">
-            <input v-model="general.enable_notifications" type="checkbox" class="ss-accent-blue-500" />
+          <label class="ss-flex ss-items-center ss-gap-2 ss-cursor-pointer ss-p-2 ss-rounded-btn hover:ss-bg-gray-50 ss-transition-colors ss--ml-2">
+            <input v-model="general.enable_notifications" type="checkbox" class="ss-accent-brand-500" />
             <span class="ss-text-sm ss-text-gray-700">Enable notifications</span>
           </label>
 
-          <label class="ss-flex ss-items-center ss-gap-2 ss-cursor-pointer">
-            <input v-model="general.show_courier_on_order_email" type="checkbox" class="ss-accent-blue-500" />
+          <label class="ss-flex ss-items-center ss-gap-2 ss-cursor-pointer ss-p-2 ss-rounded-btn hover:ss-bg-gray-50 ss-transition-colors ss--ml-2">
+            <input v-model="general.show_courier_on_order_email" type="checkbox" class="ss-accent-brand-500" />
             <span class="ss-text-sm ss-text-gray-700">Show courier info on order emails</span>
           </label>
         </div>
       </div>
 
       <!-- Webhook Settings -->
-      <div class="ss-bg-white ss-rounded-lg ss-border ss-border-gray-200 ss-p-5 ss-mb-4">
-        <h3 class="ss-text-base ss-font-semibold ss-text-gray-900 ss-mb-4">Webhook Settings</h3>
+      <div class="ss-card ss-p-5 ss-mb-4">
+        <div class="ss-flex ss-items-center ss-gap-2 ss-mb-4">
+          <LinkIcon class="ss-w-5 ss-h-5 ss-text-gray-400" />
+          <h3 class="ss-text-base ss-font-semibold ss-text-gray-900 ss-m-0">Webhook Settings</h3>
+        </div>
         <div class="ss-space-y-4">
-          <label class="ss-flex ss-items-center ss-gap-2 ss-cursor-pointer">
-            <input v-model="webhook.auth_enabled" type="checkbox" class="ss-accent-blue-500" />
+          <label class="ss-flex ss-items-center ss-gap-2 ss-cursor-pointer ss-p-2 ss-rounded-btn hover:ss-bg-gray-50 ss-transition-colors ss--ml-2">
+            <input v-model="webhook.auth_enabled" type="checkbox" class="ss-accent-brand-500" />
             <span class="ss-text-sm ss-text-gray-700">Enable webhook authentication</span>
           </label>
 
@@ -105,7 +116,7 @@ async function save() {
             <label class="ss-block ss-text-sm ss-font-medium ss-text-gray-700 ss-mb-1">Auth method</label>
             <select
               v-model="webhook.auth_method"
-              class="ss-w-full ss-max-w-xs ss-px-3 ss-py-2 ss-border ss-border-gray-300 ss-rounded ss-text-sm ss-bg-white focus:ss-outline-none focus:ss-ring-1 focus:ss-ring-blue-500"
+              class="ss-input ss-max-w-xs"
             >
               <option value="header">Header</option>
               <option value="bearer">Bearer Token</option>
@@ -119,7 +130,7 @@ async function save() {
               v-model="webhook.auth_token"
               type="password"
               placeholder="Enter token or leave unchanged"
-              class="ss-w-full ss-max-w-md ss-px-3 ss-py-2 ss-border ss-border-gray-300 ss-rounded ss-text-sm ss-bg-white focus:ss-outline-none focus:ss-ring-1 focus:ss-ring-blue-500"
+              class="ss-input ss-max-w-md"
             />
             <p class="ss-text-xs ss-text-gray-500 ss-mt-1">Leave unchanged to keep current token. Enter new value to update.</p>
           </div>
@@ -127,16 +138,19 @@ async function save() {
       </div>
 
       <!-- Logging Settings -->
-      <div class="ss-bg-white ss-rounded-lg ss-border ss-border-gray-200 ss-p-5 ss-mb-4">
-        <h3 class="ss-text-base ss-font-semibold ss-text-gray-900 ss-mb-4">Logging</h3>
+      <div class="ss-card ss-p-5 ss-mb-4">
+        <div class="ss-flex ss-items-center ss-gap-2 ss-mb-4">
+          <DocumentTextIcon class="ss-w-5 ss-h-5 ss-text-gray-400" />
+          <h3 class="ss-text-base ss-font-semibold ss-text-gray-900 ss-m-0">Logging</h3>
+        </div>
         <div class="ss-space-y-4">
-          <label class="ss-flex ss-items-center ss-gap-2 ss-cursor-pointer">
-            <input v-model="logging.enable_courier_logs" type="checkbox" class="ss-accent-blue-500" />
+          <label class="ss-flex ss-items-center ss-gap-2 ss-cursor-pointer ss-p-2 ss-rounded-btn hover:ss-bg-gray-50 ss-transition-colors ss--ml-2">
+            <input v-model="logging.enable_courier_logs" type="checkbox" class="ss-accent-brand-500" />
             <span class="ss-text-sm ss-text-gray-700">Enable courier API logs</span>
           </label>
 
-          <label class="ss-flex ss-items-center ss-gap-2 ss-cursor-pointer">
-            <input v-model="logging.enable_webhook_logs" type="checkbox" class="ss-accent-blue-500" />
+          <label class="ss-flex ss-items-center ss-gap-2 ss-cursor-pointer ss-p-2 ss-rounded-btn hover:ss-bg-gray-50 ss-transition-colors ss--ml-2">
+            <input v-model="logging.enable_webhook_logs" type="checkbox" class="ss-accent-brand-500" />
             <span class="ss-text-sm ss-text-gray-700">Enable webhook logs</span>
           </label>
         </div>
@@ -145,7 +159,7 @@ async function save() {
       <!-- Save -->
       <div class="ss-flex ss-items-center ss-gap-3">
         <button
-          class="ss-px-5 ss-py-2.5 ss-text-sm ss-bg-blue-500 ss-text-white ss-rounded ss-border-0 ss-cursor-pointer hover:ss-bg-blue-600 ss-font-medium disabled:ss-opacity-50"
+          class="ss-btn-primary"
           :disabled="settingsStore.saving"
           @click="save"
         >{{ settingsStore.saving ? 'Saving...' : 'Save Settings' }}</button>

@@ -9,6 +9,7 @@
     "lint": "eslint src/"
   },
   "dependencies": {
+    "@heroicons/vue": "^2.2.0",
     "@wordpress/api-fetch": "^7.14.0",
     "@wordpress/url": "^4.39.0",
     "pinia": "^2.3.1",
