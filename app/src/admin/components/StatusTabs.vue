@@ -12,11 +12,11 @@ const emit = defineEmits(['update:modelValue'])
 </script>
 
 <template>
-  <div class="ss-flex ss-flex-wrap ss-gap-1 ss-border-b ss-border-gray-200 ss-mb-4">
+  <div class="ss-flex ss-gap-1 ss-border-b ss-border-gray-200 ss-mb-4 ss-overflow-x-auto ss-scrollbar-none ss--mx-1 ss-px-1">
     <button
       v-for="tab in tabs"
       :key="tab.key"
-      class="ss-px-3 ss-py-1.5 ss-text-sm ss-border-b-2 ss-cursor-pointer ss-bg-transparent ss-transition-colors ss-duration-150"
+      class="ss-px-3 ss-py-1.5 ss-text-sm ss-border-b-2 ss-cursor-pointer ss-bg-transparent ss-transition-colors ss-duration-150 ss-whitespace-nowrap ss-flex-shrink-0"
       :class="modelValue === tab.key
         ? 'ss-border-brand-500 ss-text-brand-600 ss-font-semibold'
         : 'ss-border-transparent ss-text-gray-500 ss-font-medium hover:ss-text-gray-700 hover:ss-border-gray-300'"

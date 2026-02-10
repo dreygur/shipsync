@@ -35,7 +35,7 @@ const perPageOptions = [10, 20, 50, 100]
 </script>
 
 <template>
-  <div v-if="totalPages > 0" class="ss-flex ss-items-center ss-justify-between ss-mt-4 ss-pt-4 ss-border-t ss-border-gray-100">
+  <div v-if="totalPages > 0" class="ss-flex ss-flex-col sm:ss-flex-row ss-items-center ss-justify-between ss-gap-3 ss-mt-4 ss-pt-4 ss-border-t ss-border-gray-100">
     <div class="ss-flex ss-items-center ss-gap-2 ss-text-sm ss-text-gray-600">
       <span>Show</span>
       <select

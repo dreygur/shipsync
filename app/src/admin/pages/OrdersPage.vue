@@ -104,14 +104,14 @@ function onCopy() {
     </div>
 
     <!-- Filters & Table -->
-    <div class="ss-card ss-p-5">
-      <div class="ss-flex ss-items-start ss-justify-between ss-gap-4 ss-mb-4 ss-flex-wrap">
+    <div class="ss-card ss-p-4 lg:ss-p-5">
+      <div class="ss-flex ss-flex-col sm:ss-flex-row sm:ss-items-start ss-justify-between ss-gap-3 ss-mb-4">
         <StatusTabs
           :tabs="statusTabs"
           :model-value="store.statusFilter"
           @update:model-value="store.setFilter"
         />
-        <div class="ss-w-64 ss-flex-shrink-0">
+        <div class="ss-w-full sm:ss-w-64 ss-flex-shrink-0">
           <SearchBar
             :model-value="store.searchQuery"
             placeholder="Search orders..."
@@ -122,33 +122,48 @@ function onCopy() {
 
       <TableSkeleton v-if="store.loading" :columns="9" :rows="5" />
 
-      <div v-else-if="store.orders.length" class="ss-overflow-x-auto ss--mx-5">
-        <table class="ss-table">
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Customer</th>
-              <th class="ss-text-right">Total</th>
-              <th class="ss-text-center">Qty</th>
-              <th>Status</th>
-              <th>Courier</th>
-              <th>Delivery</th>
-              <th>Date</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <OrderRow
-              v-for="order in store.orders"
-              :key="order.id"
-              :order="order"
-              @status-change="handleStatusChange"
-              @copy="onCopy"
-            />
-          </tbody>
-        </table>
+      <template v-else-if="store.orders.length">
+        <!-- Desktop table -->
+        <div class="ss-hidden lg:ss-block ss-overflow-x-auto ss--mx-5">
+          <table class="ss-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th class="ss-text-right">Total</th>
+                <th class="ss-text-center">Qty</th>
+                <th>Status</th>
+                <th>Courier</th>
+                <th>Delivery</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <OrderRow
+                v-for="order in store.orders"
+                :key="order.id"
+                :order="order"
+                @status-change="handleStatusChange"
+                @copy="onCopy"
+              />
+            </tbody>
+          </table>
+        </div>
 
-        <div class="ss-px-5">
+        <!-- Mobile cards -->
+        <div class="lg:ss-hidden ss-space-y-3">
+          <OrderRow
+            v-for="order in store.orders"
+            :key="'card-' + order.id"
+            :order="order"
+            variant="card"
+            @status-change="handleStatusChange"
+            @copy="onCopy"
+          />
+        </div>
+
+        <div class="ss-px-0 lg:ss-px-5">
           <Pagination
             :current-page="store.currentPage"
             :total-pages="store.totalPages"
@@ -158,7 +173,7 @@ function onCopy() {
             @update:per-page="store.setPerPage"
           />
         </div>
-      </div>
+      </template>
 
       <div v-else class="ss-text-center ss-py-16">
         <InboxIcon class="ss-w-12 ss-h-12 ss-text-gray-300 ss-mx-auto ss-mb-3" />

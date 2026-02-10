@@ -63,14 +63,14 @@ watch(
     </div>
 
     <!-- Filters & Table -->
-    <div class="ss-card ss-p-5">
-      <div class="ss-flex ss-items-start ss-justify-between ss-gap-4 ss-mb-4 ss-flex-wrap">
+    <div class="ss-card ss-p-4 lg:ss-p-5">
+      <div class="ss-flex ss-flex-col sm:ss-flex-row sm:ss-items-start ss-justify-between ss-gap-3 ss-mb-4">
         <StatusTabs
           :tabs="statusTabs"
           :model-value="store.statusFilter"
           @update:model-value="store.setFilter"
         />
-        <div class="ss-w-64 ss-flex-shrink-0">
+        <div class="ss-w-full sm:ss-w-64 ss-flex-shrink-0">
           <SearchBar
             :model-value="store.searchQuery"
             placeholder="Search courier orders..."
@@ -81,31 +81,44 @@ watch(
 
       <TableSkeleton v-if="store.loading" :columns="9" :rows="5" />
 
-      <div v-else-if="store.orders.length" class="ss-overflow-x-auto ss--mx-5">
-        <table class="ss-table">
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Courier</th>
-              <th>Consignment</th>
-              <th>Tracking</th>
-              <th>Customer</th>
-              <th class="ss-text-right">COD</th>
-              <th class="ss-text-right">Charge</th>
-              <th>Status</th>
-              <th>Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            <CourierOrderRow
-              v-for="order in store.orders"
-              :key="order.order_id"
-              :order="order"
-            />
-          </tbody>
-        </table>
+      <template v-else-if="store.orders.length">
+        <!-- Desktop table -->
+        <div class="ss-hidden lg:ss-block ss-overflow-x-auto ss--mx-5">
+          <table class="ss-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Courier</th>
+                <th>Consignment</th>
+                <th>Tracking</th>
+                <th>Customer</th>
+                <th class="ss-text-right">COD</th>
+                <th class="ss-text-right">Charge</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <CourierOrderRow
+                v-for="order in store.orders"
+                :key="order.order_id"
+                :order="order"
+              />
+            </tbody>
+          </table>
+        </div>
 
-        <div class="ss-px-5">
+        <!-- Mobile cards -->
+        <div class="lg:ss-hidden ss-space-y-3">
+          <CourierOrderRow
+            v-for="order in store.orders"
+            :key="'card-' + order.order_id"
+            :order="order"
+            variant="card"
+          />
+        </div>
+
+        <div class="ss-px-0 lg:ss-px-5">
           <Pagination
             :current-page="store.currentPage"
             :total-pages="store.totalPages"
@@ -115,7 +128,7 @@ watch(
             @update:per-page="store.setPerPage"
           />
         </div>
-      </div>
+      </template>
 
       <div v-else class="ss-text-center ss-py-16">
         <TruckIcon class="ss-w-12 ss-h-12 ss-text-gray-300 ss-mx-auto ss-mb-3" />

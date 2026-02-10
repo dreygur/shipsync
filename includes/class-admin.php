@@ -32,7 +32,7 @@ class ShipSync_Admin {
 			'manage_woocommerce',
 			'shipsync',
 			array( $this, 'vue_app_page' ),
-			'dashicons-store',
+			'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7.5L12 3L4 7.5M20 7.5L12 12M20 7.5V16.5L12 21M4 7.5L12 12M4 7.5V16.5L12 21M12 12V21" /></svg>' ),
 			30
 		);
 	}

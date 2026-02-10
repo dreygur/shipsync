@@ -123,6 +123,15 @@
   transform: translateX(-50%) translateY(0);
 }
 
+/* === Scrollbar hide utility === */
+.ss-scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.ss-scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 /* === Skeleton pulse === */
 .ss-skeleton {
   background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);

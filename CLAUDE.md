@@ -428,6 +428,7 @@ composer run phpcbf  # Auto-fix PHPCS issues
 - Don't add admin notices outside of `admin_notices` hook
 - Don't use `die()` / `exit()` — use `wp_die()` for admin, `wp_send_json_error()` for AJAX
 - Don't modify core WooCommerce templates without using proper overrides
+- Don't add credit for ai
 
 ---
 
