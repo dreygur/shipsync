@@ -30,18 +30,7 @@ class ShipSync_Pathao_Courier extends ShipSync_Abstract_Courier {
      * Check if pathao-courier plugin is available and show notice if needed
      */
     private function check_plugin_dependency() {
-        if (!self::is_plugin_active()) {
-            // Plugin not active, but we can still work with direct API calls (future implementation)
-            add_action('admin_notices', array($this, 'plugin_dependency_notice'));
-        }
-    }
-
-    /**
-     * Show admin notice about plugin dependency
-     */
-    public function plugin_dependency_notice() {
-        // Pathao plugin is now bundled with ShipSync, so no notice needed
-        // This method is kept for backward compatibility
+        // No notice needed — direct API is now supported as fallback
     }
 
     /**
@@ -74,24 +63,37 @@ class ShipSync_Pathao_Courier extends ShipSync_Abstract_Courier {
                     '</p></div>'
             );
         } else {
-            // Check if bundled plugin is actually available
-            if (self::is_plugin_active()) {
+            // Plugin not active/configured — show direct API credential fields
+            $fields['client_id'] = array(
+                'title'       => __( 'Client ID', 'shipsync' ),
+                'type'        => 'text',
+                'description' => __( 'Enter your Pathao OAuth Client ID', 'shipsync' ),
+                'required'    => true,
+            );
+            $fields['client_secret'] = array(
+                'title'       => __( 'Client Secret', 'shipsync' ),
+                'type'        => 'password',
+                'description' => __( 'Enter your Pathao OAuth Client Secret', 'shipsync' ),
+                'required'    => true,
+            );
+            $fields['environment'] = array(
+                'title'   => __( 'Environment', 'shipsync' ),
+                'type'    => 'select',
+                'options' => array(
+                    'live'    => __( 'Live', 'shipsync' ),
+                    'sandbox' => __( 'Sandbox', 'shipsync' ),
+                ),
+                'default' => 'live',
+            );
+
+            // Show helpful notice based on whether plugin is installed
+            if ( self::is_plugin_active() ) {
                 $fields['plugin_notice'] = array(
                     'title' => '',
-                    'type' => 'html',
-                    'html' => '<div class="notice notice-success inline"><p>' .
-                        __('Pathao Courier plugin is bundled with ShipSync and ready to use. Please configure your API credentials below.', 'shipsync') .
-                        '</p></div>'
-                );
-            } else {
-                // Bundled plugin not found
-                $pathao_dir = SHIPSYNC_PLUGIN_PATH . 'courier-woocommerce-plugin-main/';
-                $fields['plugin_notice'] = array(
-                    'title' => '',
-                    'type' => 'html',
-                    'html' => '<div class="notice notice-warning inline"><p>' .
-                        __('<strong>Warning:</strong> The bundled Pathao Courier plugin was not found. Please ensure the courier-woocommerce-plugin-main directory is included with ShipSync. Pathao integration will not be available until the plugin files are present.', 'shipsync') .
-                        '</p></div>'
+                    'type'  => 'html',
+                    'html'  => '<div class="notice notice-info inline"><p>' .
+                        __( 'Pathao Courier plugin is installed but not configured. You can either configure credentials here for direct API access, or configure the Pathao plugin settings.', 'shipsync' ) .
+                        '</p></div>',
                 );
             }
         }
@@ -170,18 +172,26 @@ class ShipSync_Pathao_Courier extends ShipSync_Abstract_Courier {
             return $result;
         }
 
-        // Fall back to direct API calls (not yet implemented, would require API credentials)
-        // Check if bundled plugin failed to load
-        $message = __('Pathao Courier integration is not available.', 'shipsync');
-        if (!self::is_plugin_active()) {
-            $message .= ' ' . __('The bundled Pathao plugin was not found. Please ensure the courier-woocommerce-plugin-main directory is included with ShipSync, or install Pathao Courier plugin separately.', 'shipsync');
-        } else {
-            $message .= ' ' . __('Please configure your Pathao API credentials in the settings.', 'shipsync');
+        // Fall back to direct API if credentials are configured
+        if ( $this->has_direct_credentials() ) {
+            $order_params = array_merge( array(
+                'store_id'      => isset( $this->credentials['default_store_id'] ) ? $this->credentials['default_store_id'] : '',
+                'delivery_type' => isset( $this->credentials['default_delivery_type'] ) ? $this->credentials['default_delivery_type'] : 48,
+                'item_type'     => isset( $this->credentials['default_item_type'] ) ? $this->credentials['default_item_type'] : 2,
+            ), $params );
+
+            $result = $this->create_order_direct( $order, $order_params );
+
+            if ( $result['success'] && isset( $result['consignment'] ) ) {
+                do_action( 'shipsync_pathao_order_created', $order->get_id(), $result['consignment'] );
+            }
+
+            return $result;
         }
 
         return array(
             'success' => false,
-            'message' => $message
+            'message' => __( 'Pathao Courier integration is not available. Please configure your API credentials in ShipSync settings, or install the Pathao Courier plugin.', 'shipsync' ),
         );
     }
 
@@ -218,17 +228,55 @@ class ShipSync_Pathao_Courier extends ShipSync_Abstract_Courier {
             return self::create_bulk_orders_via_plugin($orders, $default_params);
         }
 
-        // Check if bundled plugin failed to load
-        $message = __('Pathao Courier integration is not available.', 'shipsync');
-        if (!self::is_plugin_active()) {
-            $message .= ' ' . __('The bundled Pathao plugin was not found. Please ensure the courier-woocommerce-plugin-main directory is included with ShipSync, or install Pathao Courier plugin separately.', 'shipsync');
-        } else {
-            $message .= ' ' . __('Please configure your Pathao API credentials in the settings.', 'shipsync');
+        // Fall back to direct API if credentials are configured
+        if ( $this->has_direct_credentials() ) {
+            $default_params = array(
+                'store_id'      => isset( $this->credentials['default_store_id'] ) ? $this->credentials['default_store_id'] : '',
+                'delivery_type' => isset( $this->credentials['default_delivery_type'] ) ? $this->credentials['default_delivery_type'] : 48,
+                'item_type'     => isset( $this->credentials['default_item_type'] ) ? $this->credentials['default_item_type'] : 2,
+            );
+
+            $results   = array();
+            $successes = 0;
+            $failures  = 0;
+
+            foreach ( $orders as $order ) {
+                if ( is_numeric( $order ) ) {
+                    $order = wc_get_order( $order );
+                }
+                if ( ! $order || ! is_a( $order, 'WC_Order' ) ) {
+                    $failures++;
+                    continue;
+                }
+
+                $result = $this->create_order_direct( $order, $default_params );
+                $results[] = $result;
+
+                if ( $result['success'] ) {
+                    $successes++;
+                    if ( isset( $result['consignment'] ) ) {
+                        do_action( 'shipsync_pathao_order_created', $order->get_id(), $result['consignment'] );
+                    }
+                } else {
+                    $failures++;
+                }
+            }
+
+            return array(
+                'success'  => $successes > 0,
+                'message'  => sprintf(
+                    /* translators: 1: success count, 2: failure count */
+                    __( 'Bulk orders sent to Pathao: %1$d succeeded, %2$d failed', 'shipsync' ),
+                    $successes,
+                    $failures
+                ),
+                'results'  => $results,
+            );
         }
 
         return array(
             'success' => false,
-            'message' => $message
+            'message' => __( 'Pathao Courier integration is not available. Please configure your API credentials in ShipSync settings, or install the Pathao Courier plugin.', 'shipsync' ),
         );
     }
 
@@ -341,6 +389,7 @@ class ShipSync_Pathao_Courier extends ShipSync_Abstract_Courier {
 
         if (isset($payload['consignment_id'])) {
             $order->update_meta_data('_pathao_consignment_id', $payload['consignment_id']);
+            $order->update_meta_data('_pathao_tracking_id', $payload['consignment_id']);
             update_post_meta($order_id, 'ptc_consignment_id', $payload['consignment_id']);
         }
 
@@ -407,14 +456,327 @@ class ShipSync_Pathao_Courier extends ShipSync_Abstract_Courier {
             }
         }
 
-        $message = __('Pathao Courier integration is not available.', 'shipsync');
-        if (!self::is_plugin_active()) {
-            $message .= ' ' . __('The bundled Pathao plugin was not found. Please ensure the courier-woocommerce-plugin-main directory is included with ShipSync.', 'shipsync');
-        } else {
-            $message .= ' ' . __('Please configure your Pathao API credentials.', 'shipsync');
+        // Fall back to direct API validation
+        if ( $this->has_direct_credentials() ) {
+            $token = $this->get_access_token( true );
+            if ( $token ) {
+                return true;
+            }
+            return new WP_Error( 'invalid_credentials', __( 'Failed to authenticate with Pathao API. Please check your Client ID and Client Secret.', 'shipsync' ) );
         }
 
-        return new WP_Error('missing_plugin', $message);
+        return new WP_Error( 'missing_credentials', __( 'Pathao API credentials are required. Please configure Client ID and Client Secret in the settings, or install the Pathao Courier plugin.', 'shipsync' ) );
+    }
+
+    /**
+     * Check if direct API credentials are configured
+     * @return bool
+     */
+    private function has_direct_credentials() {
+        return ! empty( $this->credentials['client_id'] ) &&
+               ! empty( $this->credentials['client_secret'] );
+    }
+
+    /**
+     * Get base API URL based on environment setting
+     * @return string
+     */
+    private function get_base_url() {
+        $environment = isset( $this->credentials['environment'] ) ? $this->credentials['environment'] : 'live';
+        if ( $environment === 'sandbox' ) {
+            return 'https://courier-api-sandbox.pathao.com';
+        }
+        return 'https://api-hermes.pathao.com';
+    }
+
+    /**
+     * Get OAuth2 access token via direct API
+     * Caches token in a WP transient, refreshes when expired.
+     *
+     * @param bool $force_refresh Force a new token request
+     * @return string|false Access token or false on failure
+     */
+    private function get_access_token( $force_refresh = false ) {
+        $transient_key = 'shipsync_pathao_token';
+
+        if ( ! $force_refresh ) {
+            $cached = get_transient( $transient_key );
+            if ( false !== $cached ) {
+                return $cached;
+            }
+        }
+
+        $base_url  = $this->get_base_url();
+        $client_id     = isset( $this->credentials['client_id'] ) ? $this->credentials['client_id'] : '';
+        $client_secret = isset( $this->credentials['client_secret'] ) ? $this->credentials['client_secret'] : '';
+
+        if ( empty( $client_id ) || empty( $client_secret ) ) {
+            return false;
+        }
+
+        $response = wp_remote_post( $base_url . '/aladdin/api/v1/issue-token', array(
+            'headers' => array(
+                'Content-Type' => 'application/json',
+                'Accept'       => 'application/json',
+            ),
+            'body'    => wp_json_encode( array(
+                'client_id'     => $client_id,
+                'client_secret' => $client_secret,
+                'grant_type'    => 'client_credentials',
+            ) ),
+            'timeout' => 30,
+        ) );
+
+        if ( is_wp_error( $response ) ) {
+            $this->log( 'get_access_token_error', array( 'error' => $response->get_error_message() ), true );
+            return false;
+        }
+
+        $body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+        if ( empty( $body['access_token'] ) ) {
+            $this->log( 'get_access_token_failed', $body, true );
+            return false;
+        }
+
+        $token   = $body['access_token'];
+        $expires = isset( $body['expires_in'] ) ? absint( $body['expires_in'] ) - 60 : 3600;
+
+        set_transient( $transient_key, $token, $expires );
+
+        return $token;
+    }
+
+    /**
+     * Get authenticated headers for direct API requests
+     * @return array|false Headers array or false if token unavailable
+     */
+    private function get_authenticated_headers() {
+        $token = $this->get_access_token();
+        if ( ! $token ) {
+            return false;
+        }
+        return array(
+            'Authorization' => 'Bearer ' . $token,
+            'Content-Type'  => 'application/json',
+            'Accept'        => 'application/json',
+        );
+    }
+
+    /**
+     * Create an order via direct Pathao API (no plugin dependency)
+     *
+     * @param WC_Order $order WooCommerce order object
+     * @param array    $params Additional parameters (store_id, delivery_type, item_type, etc.)
+     * @return array Response with success/message/consignment
+     */
+    private function create_order_direct( $order, $params = array() ) {
+        $headers = $this->get_authenticated_headers();
+        if ( ! $headers ) {
+            return array(
+                'success' => false,
+                'message' => __( 'Failed to authenticate with Pathao API. Please check your credentials.', 'shipsync' ),
+            );
+        }
+
+        $order_id = $order->get_id();
+
+        // Check for existing consignment
+        $existing = $order->get_meta( '_pathao_consignment_id' );
+        if ( ! empty( $existing ) && $existing !== '-' ) {
+            return array(
+                'success' => false,
+                'message' => __( 'Order already has a Pathao consignment ID', 'shipsync' ),
+            );
+        }
+
+        // Build order payload
+        $recipient_name = trim( $order->get_shipping_first_name() . ' ' . $order->get_shipping_last_name() );
+        if ( empty( $recipient_name ) ) {
+            $recipient_name = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
+        }
+
+        $pathao_data = array(
+            'merchant_order_id'  => (string) $order_id,
+            'recipient_name'     => $recipient_name,
+            'recipient_phone'    => $this->format_phone( $order->get_billing_phone() ),
+            'recipient_address'  => $this->format_address( $order ),
+            'amount_to_collect'  => floatval( $order->get_total() ),
+            'item_quantity'      => $order->get_item_count(),
+            'item_weight'        => $this->get_order_weight( $order ),
+            'item_description'   => $this->format_item_description( $order ),
+        );
+
+        // Store ID
+        if ( isset( $params['store_id'] ) ) {
+            $pathao_data['store_id'] = intval( $params['store_id'] );
+        } elseif ( ! empty( $this->credentials['default_store_id'] ) ) {
+            $pathao_data['store_id'] = intval( $this->credentials['default_store_id'] );
+        }
+
+        // Delivery type
+        if ( isset( $params['delivery_type'] ) ) {
+            $pathao_data['delivery_type'] = intval( $params['delivery_type'] );
+        } elseif ( ! empty( $this->credentials['default_delivery_type'] ) ) {
+            $pathao_data['delivery_type'] = intval( $this->credentials['default_delivery_type'] );
+        } else {
+            $pathao_data['delivery_type'] = 48;
+        }
+
+        // Item type
+        if ( isset( $params['item_type'] ) ) {
+            $pathao_data['item_type'] = intval( $params['item_type'] );
+        } elseif ( ! empty( $this->credentials['default_item_type'] ) ) {
+            $pathao_data['item_type'] = intval( $this->credentials['default_item_type'] );
+        } else {
+            $pathao_data['item_type'] = 2;
+        }
+
+        // Optional location IDs
+        foreach ( array( 'recipient_city', 'recipient_zone', 'recipient_area' ) as $key ) {
+            if ( isset( $params[ $key ] ) ) {
+                $pathao_data[ $key ] = intval( $params[ $key ] );
+            }
+        }
+
+        // Special instruction
+        if ( isset( $params['special_instruction'] ) ) {
+            $pathao_data['special_instruction'] = sanitize_text_field( $params['special_instruction'] );
+        }
+        if ( ! empty( $order->get_customer_note() ) ) {
+            $pathao_data['special_instruction'] = $order->get_customer_note();
+        }
+
+        $this->log( 'create_order_direct_request', $pathao_data );
+
+        // Make API request
+        $base_url = $this->get_base_url();
+        $response = wp_remote_post( $base_url . '/aladdin/api/v1/orders', array(
+            'headers' => $headers,
+            'body'    => wp_json_encode( $pathao_data ),
+            'timeout' => 30,
+        ) );
+
+        if ( is_wp_error( $response ) ) {
+            $this->log( 'create_order_direct_error', array( 'error' => $response->get_error_message() ), true );
+            return array(
+                'success' => false,
+                'message' => $response->get_error_message(),
+            );
+        }
+
+        $body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+        $this->log( 'create_order_direct_response', $body );
+
+        if ( isset( $body['data']['consignment_id'] ) ) {
+            $consignment_id = $body['data']['consignment_id'];
+            $delivery_fee   = isset( $body['data']['delivery_fee'] ) ? $body['data']['delivery_fee'] : 0;
+
+            // Write all meta keys (including _pathao_tracking_id for database lookup)
+            $order->update_meta_data( '_pathao_consignment_id', $consignment_id );
+            $order->update_meta_data( '_pathao_tracking_id', $consignment_id );
+            $order->update_meta_data( '_pathao_status', 'pending' );
+            $order->update_meta_data( '_pathao_delivery_fee', $delivery_fee );
+            $order->save();
+
+            $order->add_order_note( sprintf(
+                /* translators: 1: consignment ID, 2: delivery fee */
+                __( 'Pathao Consignment Created via Direct API - Consignment ID: %1$s, Delivery Fee: %2$s', 'shipsync' ),
+                $consignment_id,
+                wc_price( $delivery_fee )
+            ) );
+
+            return array(
+                'success'     => true,
+                'message'     => __( 'Order sent to Pathao successfully', 'shipsync' ),
+                'consignment' => array(
+                    'consignment_id' => $consignment_id,
+                    'delivery_fee'   => $delivery_fee,
+                ),
+                'response'    => $body,
+            );
+        }
+
+        // Handle error response
+        $error_message = isset( $body['message'] )
+            ? $body['message']
+            : __( 'Failed to create Pathao order', 'shipsync' );
+
+        if ( isset( $body['errors'] ) ) {
+            $error_message .= ': ' . wp_json_encode( $body['errors'] );
+        }
+
+        return array(
+            'success'  => false,
+            'message'  => $error_message,
+            'response' => $body,
+        );
+    }
+
+    /**
+     * Build address string from WC_Order shipping/billing fields
+     * @param WC_Order $order
+     * @return string
+     */
+    private function format_address( $order ) {
+        // Prefer shipping address, fall back to billing
+        $address_1 = $order->get_shipping_address_1();
+        if ( empty( $address_1 ) ) {
+            $address_1 = $order->get_billing_address_1();
+        }
+
+        $address_2 = $order->get_shipping_address_2();
+        if ( empty( $address_2 ) ) {
+            $address_2 = $order->get_billing_address_2();
+        }
+
+        $city = $order->get_shipping_city();
+        if ( empty( $city ) ) {
+            $city = $order->get_billing_city();
+        }
+
+        $postcode = $order->get_shipping_postcode();
+        if ( empty( $postcode ) ) {
+            $postcode = $order->get_billing_postcode();
+        }
+
+        $parts = array_filter( array( $address_1, $address_2, $city, $postcode ) );
+        return implode( ', ', $parts );
+    }
+
+    /**
+     * Build item description as "Name x Qty" from order items
+     * @param WC_Order $order
+     * @return string
+     */
+    private function format_item_description( $order ) {
+        $items = $order->get_items();
+        if ( empty( $items ) ) {
+            return __( 'Order items', 'shipsync' );
+        }
+
+        $descriptions = array();
+        foreach ( $items as $item ) {
+            $descriptions[] = sprintf( '%s x%d', $item->get_name(), $item->get_quantity() );
+        }
+        return implode( ', ', $descriptions );
+    }
+
+    /**
+     * Get total order weight in kg
+     * @param WC_Order $order
+     * @return float
+     */
+    private function get_order_weight( $order ) {
+        $weight = 0;
+        foreach ( $order->get_items() as $item ) {
+            $product = $item->get_product();
+            if ( $product && $product->get_weight() ) {
+                $weight += floatval( $product->get_weight() ) * $item->get_quantity();
+            }
+        }
+        return $weight > 0 ? $weight : 0.5;
     }
 
     /**
@@ -659,6 +1021,7 @@ class ShipSync_Pathao_Courier extends ShipSync_Abstract_Courier {
             $delivery_fee = isset($response['data']['delivery_fee']) ? $response['data']['delivery_fee'] : 0;
 
             $order->update_meta_data('_pathao_consignment_id', $consignment_id);
+            $order->update_meta_data('_pathao_tracking_id', $consignment_id);
             $order->update_meta_data('_pathao_status', 'pending');
             $order->update_meta_data('_pathao_delivery_fee', $delivery_fee);
             $order->save();
@@ -784,6 +1147,7 @@ class ShipSync_Pathao_Courier extends ShipSync_Abstract_Courier {
 
                     if ($order && isset($consignment_data['consignment_id'])) {
                         $order->update_meta_data('_pathao_consignment_id', $consignment_data['consignment_id']);
+                        $order->update_meta_data('_pathao_tracking_id', $consignment_data['consignment_id']);
                         $order->update_meta_data('_pathao_status', 'pending');
                         if (isset($consignment_data['delivery_fee'])) {
                             $order->update_meta_data('_pathao_delivery_fee', $consignment_data['delivery_fee']);
