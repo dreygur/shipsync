@@ -18,6 +18,7 @@ services:
       - db
     volumes:
       - .:/var/www/html/wp-content/plugins/shipsync:Z
+      - ./uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:Z
 
   db:
     image: mysql:8.0
