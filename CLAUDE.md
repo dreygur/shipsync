@@ -89,11 +89,12 @@ shipsync/
 
 1. **Namespace everything**: `namespace ShipSync\Admin;`, `namespace ShipSync\API;`, etc.
 2. **PSR-4 autoloading** via Composer: `"ShipSync\\": "includes/"`
-3. **No global functions** — all logic in classes
+3. **No global functions** — all logic in classes. Never define a function inside a class method (`function foo() {}` inside a method body is a global function and violates this rule).
 4. **Service container pattern** — central plugin class manages dependencies
 5. **Repository pattern** for data access, **Service pattern** for business logic
 6. **Singleton only for the main plugin class** — avoid singletons elsewhere; use dependency injection
 7. **WordPress hooks** registered in a central Loader class, not scattered across constructors
+8. **No sample/seed data in production code paths** — `create_tables()` must not insert sample rows; seeders belong in `seed.php` (dev-only, excluded from plugin zip)
 
 ### Frontend Architecture Rules
 
@@ -182,13 +183,35 @@ if ( ! wp_verify_nonce( $_POST['_wpnonce'], 'shipsync_action' ) ) {
 if ( ! current_user_can( 'manage_woocommerce' ) ) {
     wp_die( esc_html__( 'Unauthorized.', 'shipsync' ) );
 }
+
+// Enum/allowlist validation — ALWAYS restrict string inputs to known values:
+$allowed_statuses = array( 'active', 'inactive' );
+if ( ! in_array( $status, $allowed_statuses, true ) ) {
+    return new WP_Error( 'invalid_status', esc_html__( 'Invalid status.', 'shipsync' ), array( 'status' => 400 ) );
+}
+
+// WooCommerce hook handlers that receive $_POST still need nonce checks —
+// even if WC verifies its own nonce upstream, add an explicit guard:
+if ( ! isset( $_POST['woocommerce-process-checkout-nonce'] )
+    || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['woocommerce-process-checkout-nonce'] ) ), 'woocommerce-process_checkout' )
+) {
+    return;
+}
 ```
 
 ### Database Queries
 
 ```php
-// ALWAYS use $wpdb->prepare() for queries with variables
+// ALWAYS use $wpdb->prepare() for queries with variables — including table-name-only queries.
+// Use esc_sql() only on table names built from $wpdb->prefix (never user input):
 $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}shipsync_table WHERE id = %d", $id );
+
+// SHOW TABLES pattern — table name from $wpdb->prefix is safe with esc_sql:
+$wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . 'shipsync_logs' ) );
+
+// IN (...) with dynamic IDs — always cast to int before implode, no prepare() needed for int lists:
+$ids = implode( ',', array_map( 'intval', $courier_ids ) );
+$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET status = %s WHERE id IN ({$ids})", $status ) );
 
 // Use WooCommerce CRUD API for order data, NOT direct DB queries
 $order = wc_get_order( $order_id );
@@ -260,6 +283,75 @@ class ShipSync_Orders_Controller extends WP_REST_Controller {
     }
 }
 ```
+
+### Webhook Security
+
+Webhook endpoints are public by design (couriers call them), but must be hardened:
+
+1. **Auth must be opt-out, not opt-in** — when `auth_enabled` is `true`, a token MUST be set; missing token must be rejected, not allowed through.
+2. **Never return `true` for an unconfigured state** — ambiguous "backward compat" bypasses are a security hole.
+3. **`auth_method` allowlist must be identical** in both the settings controller and the verification function — define the list once as a constant or shared method.
+4. **Use `hash_equals()` for token comparison** — already done; never use `===` or `==` for secret comparison.
+5. **Log rejections** — log failed webhook auth attempts to `error_log` for operator visibility.
+
+```php
+// CORRECT webhook auth guard:
+public function verify_webhook_authentication( $request ) {
+    $auth_enabled = get_option( 'shipsync_webhook_auth_enabled', false );
+    $token        = get_option( 'shipsync_webhook_auth_token', '' );
+
+    // Auth on but no token configured — fail closed, do not allow through.
+    if ( $auth_enabled && empty( $token ) ) {
+        return new WP_Error( 'rest_forbidden', esc_html__( 'Webhook not configured.', 'shipsync' ), array( 'status' => 503 ) );
+    }
+
+    // Auth disabled — open endpoint (operator's explicit choice).
+    if ( ! $auth_enabled ) {
+        return true;
+    }
+
+    // Verify supplied token against stored token.
+    $supplied = $request->get_header( 'X-Webhook-Token' ) ?? '';
+    if ( ! hash_equals( $token, $supplied ) ) {
+        return new WP_Error( 'rest_forbidden', esc_html__( 'Invalid webhook token.', 'shipsync' ), array( 'status' => 401 ) );
+    }
+
+    return true;
+}
+```
+
+### JSON Responses
+
+**Never use `echo json_encode()`**. Always use WP functions — they set correct headers, handle encoding errors, and call `exit` safely:
+
+```php
+// REST controller callbacks: return, don't echo
+return rest_ensure_response( $data );
+
+// Non-REST AJAX handlers:
+wp_send_json_success( $data );
+wp_send_json_error( $message, $status_code );
+
+// Custom response with status code:
+wp_send_json( $data, $status_code );
+```
+
+### Error Handling
+
+Never expose exception messages to the browser — they leak file paths, table names, and config detail:
+
+```php
+// WRONG:
+wp_die( esc_html__( 'Activation failed: ', 'shipsync' ) . esc_html( $e->getMessage() ) );
+
+// RIGHT:
+error_log( 'ShipSync: ' . $e->getMessage() );
+wp_die( esc_html__( 'Plugin activation failed. Check your error log.', 'shipsync' ) );
+```
+
+### IP Address Trust
+
+Only trust `REMOTE_ADDR` for rate limiting and logging. `HTTP_CLIENT_IP` and `HTTP_X_FORWARDED_FOR` are client-controlled and trivially spoofed. Do not use them unless the site is behind a known reverse proxy with an explicit IP whitelist.
 
 ---
 
@@ -361,11 +453,18 @@ export const ordersApi = {
 
 - [ ] All PHP output escaped (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`)
 - [ ] All input sanitized (`sanitize_text_field`, `absint`, etc.)
-- [ ] Nonce verification on all forms and AJAX
+- [ ] All enum/string inputs validated against explicit allowlists before DB write
+- [ ] Nonce verification on all forms and AJAX — including WooCommerce hook handlers
 - [ ] Capability checks on all admin actions
 - [ ] No direct file operations (use WP Filesystem API)
 - [ ] No `eval()`, `exec()`, `system()`, `passthru()`
 - [ ] No `file_get_contents()` for remote URLs (use `wp_remote_get()`)
+- [ ] No `echo json_encode()` — use `wp_send_json()` / `rest_ensure_response()`
+- [ ] No exception messages exposed in `wp_die()` — log internally, show generic string
+- [ ] No global functions defined inside class methods
+- [ ] No sample/seed data inserted from `create_tables()` or any production path
+- [ ] `seed.php` excluded from plugin zip (dev artifact)
+- [ ] Webhook auth allowlists identical between settings controller and verification method
 - [ ] No deprecated WordPress functions
 - [ ] All strings translatable with correct text domain
 - [ ] Proper `wp_enqueue_*` for all assets
@@ -397,6 +496,7 @@ composer run phpcbf  # Auto-fix PHPCS issues
 - **Commit `assets/dist/`** — Envato reviewers need built files
 - **Do NOT commit `node_modules/` or `app/node_modules/`**
 - **Do NOT commit `.env` files**
+- **Exclude `seed.php` from the Envato zip** — keep in repo for local dev but add to `.distignore`
 - Branch naming: `feature/vue-admin`, `fix/order-status-bug`
 - Conventional commits: `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`
 
@@ -427,6 +527,13 @@ composer run phpcbf  # Auto-fix PHPCS issues
 - Don't enqueue scripts/styles globally — only on pages that need them
 - Don't add admin notices outside of `admin_notices` hook
 - Don't use `die()` / `exit()` — use `wp_die()` for admin, `wp_send_json_error()` for AJAX
+- Don't use `echo json_encode()` — use `wp_send_json()` or `rest_ensure_response()`
+- Don't expose `$e->getMessage()` in `wp_die()` — log it, show generic string
+- Don't define global functions inside class methods — use `private static` methods
+- Don't call sample data inserts from `create_tables()` or any non-dev code path
+- Don't trust `HTTP_X_FORWARDED_FOR` or `HTTP_CLIENT_IP` for security decisions
+- Don't return `true` from auth functions when configuration is incomplete — fail closed
+- Don't let allowlists drift between the code that saves a value and the code that validates it
 - Don't modify core WooCommerce templates without using proper overrides
 - Don't add credit for ai
 

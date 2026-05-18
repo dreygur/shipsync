@@ -20,11 +20,18 @@ const navItems = [
 
 const currentPath = computed(() => route.path)
 
-// Notification system
-const toast = ref({ visible: false, message: '', type: 'success' })
+// Multi-toast queue
+const toasts = ref([])
+let _tid = 0
 
-function notify({ message, type = 'success' }) {
-  toast.value = { visible: true, message, type }
+function notify({ message, type = 'success', duration = 4000 }) {
+  const id = ++_tid
+  toasts.value.push({ id, message, type, duration })
+}
+
+function dismissToast(id) {
+  const idx = toasts.value.findIndex(t => t.id === id)
+  if (idx !== -1) toasts.value.splice(idx, 1)
 }
 
 provide('notify', notify)
@@ -64,17 +71,29 @@ const version = window.shipsyncAdmin?.version || ''
       </RouterLink>
     </nav>
 
-    <!-- Page content with transition -->
+    <!-- Page content -->
     <Transition name="page" mode="out-in">
       <RouterView :key="route.path" />
     </Transition>
 
-    <Toast
-      :visible="toast.visible"
-      :message="toast.message"
-      :type="toast.type"
-      @close="toast.visible = false"
-    />
+    <!-- Toast stack -->
+    <div class="ss-fixed ss-top-8 ss-right-8 ss-z-[100001] ss-flex ss-flex-col ss-gap-2 ss-w-80 ss-pointer-events-none">
+      <TransitionGroup name="toast" tag="div" class="ss-flex ss-flex-col ss-gap-2">
+        <div
+          v-for="toast in toasts"
+          :key="toast.id"
+          class="ss-pointer-events-auto"
+        >
+          <Toast
+            :id="toast.id"
+            :message="toast.message"
+            :type="toast.type"
+            :duration="toast.duration"
+            @close="dismissToast"
+          />
+        </div>
+      </TransitionGroup>
+    </div>
 
     <!-- Footer -->
     <div class="ss-mt-8 ss-pt-4 ss-border-t ss-border-gray-200 ss-text-center ss-text-xs ss-text-gray-400">
@@ -82,3 +101,22 @@ const version = window.shipsyncAdmin?.version || ''
     </div>
   </div>
 </template>
+
+<style>
+.toast-move,
+.toast-enter-active,
+.toast-leave-active {
+  transition: all 0.3s ease;
+}
+.toast-enter-from {
+  opacity: 0;
+  transform: translateX(100%);
+}
+.toast-leave-to {
+  opacity: 0;
+  transform: translateX(100%);
+}
+.toast-leave-active {
+  position: absolute;
+}
+</style>

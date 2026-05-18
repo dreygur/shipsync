@@ -156,7 +156,7 @@ class ShipSync_Error_Handler {
         $table = $wpdb->prefix . 'shipsync_logs';
 
         // Check if logs table exists
-        if ($wpdb->get_var("SHOW TABLES LIKE '{$table}'") !== $table) {
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
             return;
         }
 

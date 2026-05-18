@@ -67,8 +67,8 @@ class ShipSync_Courier_Repository {
     public function find_all(): array {
         global $wpdb;
 
-        $sql = "SELECT * FROM {$this->table} ORDER BY name ASC";
-        $couriers = $wpdb->get_results($sql);
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery
+        $couriers = $wpdb->get_results( "SELECT * FROM `{$this->table}` ORDER BY name ASC" );
 
         return $couriers ?: [];
     }
@@ -195,6 +195,11 @@ class ShipSync_Courier_Repository {
      */
     public function bulk_update_status(array $courier_ids, string $status): int {
         global $wpdb;
+
+        $allowed_statuses = array( 'active', 'inactive' );
+        if ( ! in_array( $status, $allowed_statuses, true ) ) {
+            return 0;
+        }
 
         $ids = implode(',', array_map('intval', $courier_ids));
 

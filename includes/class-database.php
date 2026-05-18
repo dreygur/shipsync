@@ -63,9 +63,6 @@ class ShipSync_Database {
 
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
         dbDelta($couriers_sql);
-
-        // Insert sample data
-        $this->insert_sample_data();
     }
 
     private function insert_sample_data() {

@@ -568,6 +568,13 @@ class ShipSync_WooCommerce {
      * @param int $order_id Order ID
      */
     public function save_courier_service_checkout_field($order_id) {
+        $nonce = isset( $_POST['woocommerce-process-checkout-nonce'] )
+            ? sanitize_text_field( wp_unslash( $_POST['woocommerce-process-checkout-nonce'] ) )
+            : '';
+        if ( ! wp_verify_nonce( $nonce, 'woocommerce-process_checkout' ) ) {
+            return;
+        }
+
         if (!empty($_POST['shipsync_courier_service'])) {
             $courier_service = sanitize_text_field(wp_unslash($_POST['shipsync_courier_service']));
 

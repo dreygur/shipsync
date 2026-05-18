@@ -105,25 +105,6 @@ class ShipSync_Courier_Manager {
             add_filter('bulk_actions-woocommerce_page_wc-orders', array($this, 'pathao_add_bulk_action'));
             add_filter('handle_bulk_actions-woocommerce_page_wc-orders', array($this, 'pathao_handle_bulk_action'), 10, 3);
 
-            // Helper function for bulk action
-            if (!function_exists('transformData')) {
-                function transformData(array $getPtOrderData) {
-                    return array(
-                        "store_id" => 1,
-                        "merchant_order_id" => $getPtOrderData['merchant_order_id'] ?? 1,
-                        "recipient_name" => $getPtOrderData['recipient_name'] ?? "Demo Recipient One",
-                        "recipient_phone" => $getPtOrderData['recipient_phone'] ?? "015XXXXXXXX",
-                        "recipient_address" => $getPtOrderData['recipient_address'] ?? "House 123, Road 4, Sector 10, Uttara, Dhaka-1230, Bangladesh",
-                        "delivery_type" => $getPtOrderData['delivery_type'] ?? 48,
-                        "item_type" => $getPtOrderData['item_type'] ?? 2,
-                        "special_instruction" => $getPtOrderData['special_instruction'] ?? "",
-                        "item_quantity" => $getPtOrderData['item_quantity'] ?? 2,
-                        "item_weight" => $getPtOrderData['item_weight'] ?? "0.5",
-                        "amount_to_collect" => $getPtOrderData['amount_to_collect'] ?? 100,
-                        "item_description" => $getPtOrderData['item_description'] ?? "This is a Cloth item",
-                    );
-                }
-            }
         }
     }
 
@@ -228,7 +209,7 @@ class ShipSync_Courier_Manager {
         foreach ($post_ids as $order_id) {
             $order = wc_get_order($order_id);
             if ($order && function_exists('getPtOrderData')) {
-                $orderData = transformData(getPtOrderData($order));
+                $orderData = self::transform_pathao_data( getPtOrderData( $order ) );
                 // Process order data (handled by Pathao plugin functions)
             }
         }
@@ -614,6 +595,29 @@ class ShipSync_Courier_Manager {
         }
 
         return $new_columns;
+    }
+
+    /**
+     * Transform raw Pathao order data into the expected API payload shape.
+     *
+     * @param array $data Raw order data from getPtOrderData().
+     * @return array
+     */
+    private static function transform_pathao_data( array $data ) {
+        return array(
+            'store_id'            => 1,
+            'merchant_order_id'   => $data['merchant_order_id'] ?? 1,
+            'recipient_name'      => $data['recipient_name'] ?? 'Demo Recipient One',
+            'recipient_phone'     => $data['recipient_phone'] ?? '015XXXXXXXX',
+            'recipient_address'   => $data['recipient_address'] ?? 'House 123, Road 4, Sector 10, Uttara, Dhaka-1230, Bangladesh',
+            'delivery_type'       => $data['delivery_type'] ?? 48,
+            'item_type'           => $data['item_type'] ?? 2,
+            'special_instruction' => $data['special_instruction'] ?? '',
+            'item_quantity'       => $data['item_quantity'] ?? 2,
+            'item_weight'         => $data['item_weight'] ?? '0.5',
+            'amount_to_collect'   => $data['amount_to_collect'] ?? 100,
+            'item_description'    => $data['item_description'] ?? 'This is a Cloth item',
+        );
     }
 
     /**

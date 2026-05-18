@@ -6,6 +6,7 @@ import {
   CheckCircleIcon,
   XCircleIcon,
   BanknotesIcon,
+  ArrowPathIcon,
 } from '@heroicons/vue/24/outline'
 
 const props = defineProps({
@@ -51,9 +52,22 @@ function getBalance() {
 </script>
 
 <template>
-  <div class="ss-card ss-p-5">
+  <div class="ss-card ss-p-5 ss-relative ss-overflow-hidden">
+    <!-- Saving overlay -->
+    <Transition name="fade">
+      <div
+        v-if="saving"
+        class="ss-absolute ss-inset-0 ss-bg-white/70 ss-backdrop-blur-[1px] ss-flex ss-items-center ss-justify-center ss-z-10 ss-rounded-card"
+      >
+        <div class="ss-flex ss-items-center ss-gap-2 ss-text-sm ss-text-gray-600">
+          <ArrowPathIcon class="ss-w-4 ss-h-4 ss-animate-spin" />
+          Saving…
+        </div>
+      </div>
+    </Transition>
+
     <!-- Header -->
-    <div class="ss-flex ss-items-center ss-justify-between ss-mb-4">
+    <div class="ss-flex ss-items-center ss-justify-between ss-mb-5">
       <div class="ss-flex ss-items-center ss-gap-3">
         <h3 class="ss-text-base ss-font-semibold ss-text-gray-900 ss-m-0">{{ courier.name }}</h3>
         <span
@@ -72,17 +86,22 @@ function getBalance() {
     </div>
 
     <!-- Settings Fields -->
-    <div class="ss-space-y-4 ss-mb-5">
+    <div class="ss-space-y-5 ss-mb-5">
       <div v-for="(field, key) in settingsFields" :key="key">
-        <!-- Checkbox -->
-        <label v-if="field.type === 'checkbox'" class="ss-flex ss-items-center ss-gap-2 ss-cursor-pointer ss-p-2 ss-rounded-btn hover:ss-bg-gray-50 ss-transition-colors ss--ml-2">
-          <input
-            v-model="localSettings[key]"
-            type="checkbox"
-            class="ss-accent-brand-500"
-            :true-value="true"
-            :false-value="false"
-          />
+
+        <!-- Toggle switch for checkboxes -->
+        <label v-if="field.type === 'checkbox'" class="ss-flex ss-items-center ss-gap-3 ss-cursor-pointer">
+          <span
+            class="shipsync-toggle"
+            :class="{ 'is-on': localSettings[key] }"
+            role="switch"
+            :aria-checked="localSettings[key]"
+            tabindex="0"
+            @click="localSettings[key] = !localSettings[key]"
+            @keydown.space.prevent="localSettings[key] = !localSettings[key]"
+          >
+            <span class="shipsync-toggle__thumb" />
+          </span>
           <span class="ss-text-sm ss-font-medium ss-text-gray-700">{{ field.title }}</span>
         </label>
 
@@ -92,16 +111,25 @@ function getBalance() {
           <input
             v-model="localSettings[key]"
             :type="field.type"
-            :placeholder="field.default || ''"
-            class="ss-input ss-max-w-md"
+            :placeholder="field.placeholder || field.default || ''"
+            class="ss-input ss-max-w-md ss-w-full"
           />
-          <p v-if="field.description" class="ss-text-xs ss-text-gray-500 ss-mt-1">{{ field.description }}</p>
+          <p v-if="field.description" class="ss-text-xs ss-text-gray-400 ss-mt-1">{{ field.description }}</p>
         </div>
 
-        <!-- HTML (informational) -->
-        <div v-else-if="field.type === 'html'">
+        <!-- Select -->
+        <div v-else-if="field.type === 'select'">
           <label class="ss-block ss-text-sm ss-font-medium ss-text-gray-700 ss-mb-1">{{ field.title }}</label>
-          <div class="ss-text-sm ss-text-gray-600">{{ field.description }}</div>
+          <select v-model="localSettings[key]" class="ss-input ss-max-w-xs">
+            <option v-for="(label, val) in (field.options || {})" :key="val" :value="val">{{ label }}</option>
+          </select>
+          <p v-if="field.description" class="ss-text-xs ss-text-gray-400 ss-mt-1">{{ field.description }}</p>
+        </div>
+
+        <!-- Informational HTML -->
+        <div v-else-if="field.type === 'html'" class="ss-bg-gray-50 ss-border ss-border-gray-100 ss-rounded-btn ss-px-3 ss-py-2">
+          <div class="ss-text-xs ss-font-medium ss-text-gray-500 ss-mb-0.5">{{ field.title }}</div>
+          <div class="ss-text-sm ss-text-gray-700">{{ field.description }}</div>
         </div>
       </div>
     </div>
@@ -109,24 +137,33 @@ function getBalance() {
     <!-- Actions -->
     <div class="ss-flex ss-flex-wrap ss-items-center ss-gap-3 ss-pt-4 ss-border-t ss-border-gray-100">
       <button
+        type="button"
         class="ss-btn-primary"
         :disabled="saving"
         @click="save"
-      >{{ saving ? 'Saving...' : 'Save Settings' }}</button>
+      >{{ saving ? 'Saving…' : 'Save Settings' }}</button>
 
       <button
+        type="button"
         class="ss-btn-secondary"
         :disabled="testResult?.loading"
         @click="testConnection"
-      >{{ testResult?.loading ? 'Testing...' : 'Test Connection' }}</button>
+      >
+        <ArrowPathIcon v-if="testResult?.loading" class="ss-w-3.5 ss-h-3.5 ss-animate-spin" />
+        {{ testResult?.loading ? 'Testing…' : 'Test Connection' }}
+      </button>
 
       <button
+        type="button"
         class="ss-btn-secondary"
         :disabled="balanceResult?.loading"
         @click="getBalance"
-      >{{ balanceResult?.loading ? 'Checking...' : 'Get Balance' }}</button>
+      >
+        <ArrowPathIcon v-if="balanceResult?.loading" class="ss-w-3.5 ss-h-3.5 ss-animate-spin" />
+        {{ balanceResult?.loading ? 'Checking…' : 'Get Balance' }}
+      </button>
 
-      <!-- Test Result -->
+      <!-- Test result -->
       <span
         v-if="testResult && !testResult.loading"
         class="ss-inline-flex ss-items-center ss-gap-1.5 ss-text-sm"
@@ -137,7 +174,7 @@ function getBalance() {
         {{ testResult.message }}
       </span>
 
-      <!-- Balance Result -->
+      <!-- Balance result -->
       <span
         v-if="balanceResult && !balanceResult.loading && !balanceResult.error"
         class="ss-inline-flex ss-items-center ss-gap-1.5 ss-text-sm ss-text-gray-700"
@@ -155,3 +192,14 @@ function getBalance() {
     </div>
   </div>
 </template>
+
+<style scoped>
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+</style>

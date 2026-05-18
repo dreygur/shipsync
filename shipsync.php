@@ -76,12 +76,36 @@ class ShipSync_Plugin
         // Load core classes
         require_once $includes_path . 'class-database.php';
 
+        // Load interfaces
+        require_once $includes_path . 'interfaces/interface-courier.php';
+
         // Load core utilities and base classes
+        require_once $includes_path . 'core/class-config.php';
+        require_once $includes_path . 'core/class-container.php';
+        require_once $includes_path . 'core/class-error-handler.php';
+        require_once $includes_path . 'core/class-event-dispatcher.php';
         require_once $includes_path . 'core/class-helper.php';
+
+        // Load repositories
+        require_once $includes_path . 'repositories/class-courier-repository.php';
+        require_once $includes_path . 'repositories/class-order-repository.php';
+
+        // Load validators
+        require_once $includes_path . 'validators/class-courier-validator.php';
+        require_once $includes_path . 'validators/class-order-validator.php';
 
         // Load services
         require_once $includes_path . 'services/class-order-service.php';
         require_once $includes_path . 'services/class-courier-service.php';
+
+        // Load REST API controllers
+        require_once $includes_path . 'API/class-base-controller.php';
+        require_once $includes_path . 'API/class-orders-controller.php';
+        require_once $includes_path . 'API/class-courier-orders-controller.php';
+        require_once $includes_path . 'API/class-couriers-controller.php';
+        require_once $includes_path . 'API/class-settings-controller.php';
+        require_once $includes_path . 'API/class-webhook-controller.php';
+        require_once $includes_path . 'API/class-tracking-controller.php';
 
         // Load feature classes
         require_once $includes_path . 'class-woocommerce.php';
@@ -264,8 +288,7 @@ class ShipSync_Plugin
                 "ShipSync Activation Error: " . $e->getMessage(),
             );
             wp_die(
-                esc_html__("Plugin activation failed: ", "shipsync") .
-                    esc_html($e->getMessage()),
+                esc_html__( 'Plugin activation failed. Please check your server error log for details.', 'shipsync' )
             );
         }
     }

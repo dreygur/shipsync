@@ -123,7 +123,7 @@ class ShipSync_Settings_Controller extends ShipSync_Base_Controller {
 				update_option( ShipSync_Options::WEBHOOK_AUTH_ENABLED, rest_sanitize_boolean( $webhook['auth_enabled'] ) );
 			}
 			if ( isset( $webhook['auth_method'] ) ) {
-				$allowed_methods = array( 'header', 'bearer', 'query' );
+				$allowed_methods = array( 'header', 'bearer', 'query', 'api_token', 'both' );
 				$method          = sanitize_text_field( $webhook['auth_method'] );
 				if ( in_array( $method, $allowed_methods, true ) ) {
 					update_option( ShipSync_Options::WEBHOOK_AUTH_METHOD, $method );

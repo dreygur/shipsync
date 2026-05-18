@@ -55,9 +55,14 @@ class ShipSync_Courier_Webhook {
 
         $webhook_token = get_option('ocm_webhook_auth_token', '');
 
-        // If no token is set, allow requests (backward compatibility)
+        // Auth enabled but no token configured — fail closed.
         if (empty($webhook_token)) {
-            return true;
+            error_log('ShipSync: Webhook auth is enabled but no token is configured. Rejecting request.');
+            return new WP_Error(
+                'rest_forbidden',
+                __('Webhook authentication is enabled but not configured. Contact the site administrator.', 'shipsync'),
+                array('status' => 503)
+            );
         }
 
         $auth_method = get_option('ocm_webhook_auth_method', 'header');
@@ -82,7 +87,6 @@ class ShipSync_Courier_Webhook {
         if ($auth_method === 'bearer' || $auth_method === 'both') {
             $auth_header = $request->get_header('Authorization');
             if (!empty($auth_header)) {
-                // Check for Bearer token format
                 if (preg_match('/Bearer\s+(.+)$/i', $auth_header, $matches)) {
                     $bearer_token = trim($matches[1]);
                     if (hash_equals($webhook_token, $bearer_token)) {
@@ -100,7 +104,7 @@ class ShipSync_Courier_Webhook {
             }
         }
 
-        // Authentication failed
+        error_log('ShipSync: Webhook authentication failed for request from ' . sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'unknown')));
         return new WP_Error(
             'rest_forbidden',
             __('Webhook authentication failed. Invalid or missing token.', 'shipsync'),
@@ -343,9 +347,7 @@ class ShipSync_Courier_Webhook {
      */
     private function send_response($data, $status_code = 200) {
         status_header($status_code);
-        header('Content-Type: application/json');
-        echo json_encode($data);
-        exit;
+        wp_send_json($data, $status_code);
     }
 
     /**
