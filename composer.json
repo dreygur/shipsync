@@ -25,8 +25,7 @@
     }
   ],
   "require": {
-    "php": ">=7.4",
-    "afragen/wp-dependency-installer": "^4.3"
+    "php": ">=7.4"
   },
   "require-dev": {
     "php-stubs/woocommerce-stubs": "^10.5",

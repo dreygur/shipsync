@@ -23,33 +23,15 @@ if (!defined("ABSPATH")) {
     exit();
 }
 
-// Load Composer autoloader if available (for WP Dependency Installer)
-$autoload_file = __DIR__ . "/vendor/autoload.php";
-if (file_exists($autoload_file)) {
-    require_once $autoload_file;
-}
-
 // Define plugin constants
 define("SHIPSYNC_PLUGIN_URL", plugin_dir_url(__FILE__));
 define("SHIPSYNC_PLUGIN_PATH", plugin_dir_path(__FILE__));
 define("SHIPSYNC_VERSION", "2.1.0");
 
-// Initialize WP Dependency Installer after WordPress functions are loaded (if available)
-add_action(
-    "plugins_loaded",
-    function () {
-        if (class_exists("WP_Dependency_Installer")) {
-            WP_Dependency_Installer::instance()->run(SHIPSYNC_PLUGIN_PATH);
-        }
-    },
-    1,
-);
-
 class ShipSync_Plugin
 {
     public function __construct()
     {
-        // WP Dependency Installer handles plugin dependencies
         add_action("init", [$this, "init"]);
         add_action("admin_notices", [$this, "dependency_notice"]);
 
